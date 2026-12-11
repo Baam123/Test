@@ -1,6 +1,6 @@
 {
-  "name": "Cùng Chơi",
-  "short_name": "Cùng Chơi",
+  "name": "Test V2",
+  "short_name": "Test V2",
   "description": "Chơi cùng nhau các trò chơi dân gian",
   "start_url": "./",
   "scope": "./",
