@@ -49,29 +49,30 @@
 
 /* ---------- lớp phủ ---------- */
 .overlay{position:fixed;inset:0;z-index:50;background:var(--overlay);display:grid;place-items:center;padding:18px}
-.modal{width:100%;max-width:400px;background:var(--modal-bg);border:2px solid var(--gold);
-  border-radius:20px;padding:22px 18px;text-align:center;max-height:92dvh;overflow:auto}
-.modal .big{font-size:48px}
-.modal h2{margin:4px 0 10px;font:900 26px Georgia,serif;color:var(--gold)}
+.modal{width:100%;max-width:400px;background:var(--modal-bg);border:1px solid var(--line);
+  border-radius:24px;padding:26px 18px 18px;text-align:center;max-height:92dvh;overflow:auto}
+.modal .big:not(.btn){font-size:52px;line-height:1.1}
+.modal h2{margin:6px 0 12px;font:800 24px/1.2 var(--display);color:var(--gold)}
 .winrow{display:flex;gap:6px;justify-content:center;margin:8px 0 14px}
 .scores{margin:12px 0 16px;border-top:1px solid var(--line)}
-.srow{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--line)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .modal .btn,.modal .ghostbtn{width:100%;margin-top:8px}
 .busy{position:fixed;inset:0;z-index:60;background:#000b;display:grid;place-items:center;text-align:center;padding:20px}
-.spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid #ffffff22;border-top-color:var(--gold);animation:sp 1s linear infinite}
+.spin{width:40px;height:40px;margin:0 auto 14px;border-radius:50%;border:3px solid #ffffff22;border-top-color:var(--gold);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;
-  max-width:88vw;padding:10px 16px;border-radius:12px;background:#000e;border:1px solid var(--gold2);font-size:14px;text-align:center;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.show{opacity:1}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:70;
+  max-width:88vw;padding:11px 18px;border-radius:99px;background:#1c1c24;color:#f4f1e8;font-size:14px;font-weight:500;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .3s var(--e-out)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 .foot{text-align:center;color:var(--mute);font-size:12px;margin:26px 0 6px;letter-spacing:.08em}
 .foot b{color:var(--gold)}
-.react{display:flex;gap:5px;justify-content:center;margin:0 0 6px}
-.react button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:18px;padding:0}
-.react button:active{transform:scale(.88)}
+.react{display:flex;gap:6px;justify-content:center;margin:0 0 8px}
+.react button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:18px;padding:0;
+  transition:transform .18s var(--e-spring),background-color .2s}
+.react button:active{transform:scale(.8);background:var(--surface2)}
 .float{position:fixed;bottom:150px;z-index:65;pointer-events:none;text-align:center;animation:floatup 2.4s ease-out forwards}
 .float span{display:block;font-size:42px}
-.float small{font-size:11px;background:#000a;padding:2px 8px;border-radius:99px}
+.float small{font-size:11px;font-weight:600;background:#1c1c24;color:#f4f1e8;padding:3px 9px;border-radius:99px}
 @keyframes floatup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1.1)}100%{transform:translateY(-280px) scale(1);opacity:0}}
 #fx{position:fixed;inset:0;z-index:55;pointer-events:none}
 .kick{position:relative;width:20px;height:20px;margin:0 -5px 0 2px;padding:0;border:0;border-radius:50%;background:#ff7a8a26;color:#ff7a8a;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;line-height:1}
@@ -107,12 +108,14 @@
 .strip{display:flex;align-items:center;gap:12px;padding:2px}
 .sinfo{flex:1;min-width:0}
 .count .link{background:none;border:0;color:var(--gold);font-weight:700;margin-left:10px;padding:2px 4px;font-size:13px}
-details.card summary{cursor:pointer;color:var(--gold);font:800 15px Georgia,serif;letter-spacing:.04em;list-style-position:inside}
+details.card summary{cursor:pointer;color:var(--gold);font:700 14px var(--display);letter-spacing:.04em;list-style-position:inside}
 details.card[open] summary{margin-bottom:10px}
 details.card{padding:12px 14px}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.sw{height:54px;border-radius:12px;border:2px solid var(--line);color:#fff;font-weight:800;font-size:12px;letter-spacing:.03em;text-shadow:0 1px 3px #000b;padding:0 2px}
-.sw.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.sw{height:54px;border-radius:14px;border:2px solid transparent;color:#fff;font-weight:700;font-size:12px;letter-spacing:.03em;padding:0 2px;
+  transition:transform .14s var(--e-out),border-color .2s}
+.sw:active{transform:scale(.95)}
+.sw.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
 
 /* ===== Ô ăn quan ===== */
 .oqs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 2px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
@@ -198,20 +201,44 @@ details.card{padding:12px 14px}
 @keyframes fxbump{0%{transform:scale(1)}40%{transform:scale(1.35);color:var(--gold)}100%{transform:scale(1)}}
 @keyframes fxfloat{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{opacity:1;transform:translate(-50%,-14px) scale(1.15)}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}
 @keyframes fxscr{0%{opacity:0}100%{opacity:1}}
-@keyframes fxmod{0%{opacity:0;transform:translateY(14px) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes fxmod{0%{opacity:0;transform:translateY(22px) scale(.92)}100%{opacity:1;transform:none}}
 @keyframes fxfade{0%{opacity:0}100%{opacity:1}}
+@keyframes fxrise{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+@keyframes fxtrophy{0%{opacity:0;transform:scale(.3) rotate(-18deg)}55%{opacity:1;transform:scale(1.18) rotate(6deg)}100%{opacity:1;transform:none}}
+@keyframes fxrow{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}
+@keyframes fxchip{0%{opacity:0;transform:scale(.5)}70%{transform:scale(1.08)}100%{opacity:1;transform:none}}
 .fx-deal{animation:fxdeal .5s var(--d,0ms) cubic-bezier(.2,.8,.3,1) both}
 .fx-pop{animation:fxpop .42s var(--d,0ms) cubic-bezier(.2,1.4,.4,1) both}
 .fx-flip{animation:fxflip .55s var(--d,0ms) ease-out both}
 .fx-fly{animation:fxfly .5s var(--d,0ms) cubic-bezier(.2,.9,.3,1) both}
 .fx-drop{animation:fxdrop .36s var(--d,0ms) ease-out both}
 .fx-bump{display:inline-block;animation:fxbump .45s ease-out}
-.fxfloat{position:fixed;z-index:70;pointer-events:none;font:900 20px Georgia,serif;color:var(--gold);text-shadow:0 2px 6px #000c;white-space:nowrap;animation:fxfloat 1.3s ease-out forwards}
+.fxfloat{position:fixed;z-index:70;pointer-events:none;font:800 20px var(--display);color:var(--gold);text-shadow:0 1px 4px #000a;white-space:nowrap;animation:fxfloat 1.3s ease-out forwards}
 .fxfloat.neg{color:#ff7a8a}
-html[data-anim=on] .screen.active{animation:fxscr .28s ease-out}
-html[data-anim=on] .overlay:not([hidden]){animation:fxfade .18s ease-out}
-html[data-anim=on] .overlay:not([hidden]) .modal{animation:fxmod .26s cubic-bezier(.2,.9,.3,1)}
-html[data-anim=on] .btn:active:not(:disabled){transform:scale(.97)}
+/* chuyển cảnh: chỉ làm mờ cả màn (không dùng transform vì sẽ làm thanh nút cố định ở đáy bị nhảy) */
+html[data-anim=on] .screen.active{animation:fxscr .3s ease-out}
+html[data-anim=on] .overlay:not([hidden]){animation:fxfade .2s ease-out}
+html[data-anim=on] .overlay:not([hidden]) .modal{animation:fxmod .42s var(--e-out)}
+/* trang chủ: logo + tiêu đề + các thẻ game lần lượt trồi lên ở lần mở đầu tiên */
+html[data-anim=on] #s-home.intro .brand{animation:fxrise .5s var(--e-out) both}
+html[data-anim=on] #s-home.intro .field,html[data-anim=on] #s-home.intro .resume{animation:fxrise .5s .08s var(--e-out) both}
+html[data-anim=on] #s-home.intro .game{animation:fxrise .5s calc(.14s + var(--i,0)*45ms) var(--e-out) both}
+/* hộp kết quả: cúp nảy lên, các dòng điểm trượt vào lần lượt, nút hiện sau cùng */
+html[data-anim=on] #rOver:not(.settled) .modal>.big:not(.btn){animation:fxtrophy .7s .12s var(--e-spring) both}
+html[data-anim=on] #rOver:not(.settled) .modal h2{animation:fxrise .45s .22s var(--e-out) both}
+html[data-anim=on] #rOver:not(.settled) .srow,html[data-anim=on] #rOver:not(.settled) .winrow{animation:fxrow .4s calc(.3s + var(--r,0)*55ms) var(--e-out) both}
+html[data-anim=on] #rOver:not(.settled) .srow:nth-child(1){--r:0}
+html[data-anim=on] #rOver:not(.settled) .srow:nth-child(2){--r:1}
+html[data-anim=on] #rOver:not(.settled) .srow:nth-child(3){--r:2}
+html[data-anim=on] #rOver:not(.settled) .srow:nth-child(4){--r:3}
+html[data-anim=on] #rOver:not(.settled) .srow:nth-child(5){--r:4}
+html[data-anim=on] #rOver:not(.settled) .srow:nth-child(n+6){--r:5}
+html[data-anim=on] #rOver:not(.settled) .modal>.btn,html[data-anim=on] #rOver:not(.settled) .modal>.ghostbtn{animation:fxrise .4s .55s var(--e-out) both}
+html[data-anim=on] #rOver.settled .modal,html[data-anim=on] #rOver.settled .modal *{animation:none}
+html[data-anim=on] .chip.fx-chip{animation:fxchip .45s var(--e-spring) both}
+/* tắt hẳn mọi chuyển động (Cài đặt hoặc hệ thống bật giảm chuyển động); vòng xoay chờ vẫn quay */
+html[data-anim=off] *:not(.spin),html[data-anim=off] *:not(.spin)::before,html[data-anim=off] *:not(.spin)::after{
+  animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 html[data-anim=off] [class*="fx-"],html[data-anim=off] .fxfloat{animation:none!important}
 html[data-anim=off] .ccp{transition:none!important}
 /* tờ vừa kinh (hiện cho mọi người trong bảng kết quả) */

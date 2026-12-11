@@ -30,26 +30,41 @@ export async function keepAwake() {
 }
 export function releaseAwake() { try { G.wake && G.wake.release(); } catch (e) {} G.wake = null; }
 
-/* ---- pháo giấy ---- */
+/* ---- pháo giấy: màu theo giao diện đang dùng, bắn từ hai bên, bay chập chờn rồi mờ dần ---- */
+let confettiRaf = 0;
 export function confetti() {
+  if (G.set.anim === false) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = $('#fx'); if (!cv) return;
   const ctx = cv.getContext('2d'); if (!ctx) return;
-  cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ['#e8c867', '#d3122f', '#fff6c9', '#0f9d78', '#ff7a8a'];
-  const ps = Array.from({ length: 110 }, () => ({
-    x: innerWidth / 2 + (Math.random() - 0.5) * 80, y: innerHeight * 0.35,
-    vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 13 - 3, r: Math.random() * 5 + 3,
-    c: cols[(Math.random() * cols.length) | 0], a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4,
-  }));
+  cancelAnimationFrame(confettiRaf);
+  const W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const css = getComputedStyle(document.documentElement);
+  const tone = (v, d) => css.getPropertyValue(v).trim() || d;
+  const cols = [tone('--gold', '#e8c867'), tone('--red', '#e5384f'), '#ffffff', '#2fd3a0', '#ffb3c0'];
+  const ps = [];
+  [[-8, 1], [W + 8, -1]].forEach(([x, dir]) => {
+    for (let i = 0; i < 46; i++) ps.push({
+      x, y: H * 0.72, vx: dir * (3 + Math.random() * 9), vy: -(8 + Math.random() * 11),
+      w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, kind: (Math.random() * 3) | 0,
+      c: cols[(Math.random() * cols.length) | 0], a: Math.random() * 6, va: (Math.random() - 0.5) * 0.35,
+      f: Math.random() * 6, vf: 0.15 + Math.random() * 0.2,
+    });
+  });
+  const T = 150;
   let t = 0;
   (function frame() {
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ps.forEach((p) => {
-      p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.a += p.va;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
-      ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
-    });
-    if (++t < 130) requestAnimationFrame(frame); else ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.clearRect(0, 0, W, H);
+    const fade = t > T - 40 ? Math.max(0, (T - t) / 40) : 1;
+    for (const p of ps) {
+      p.vy += 0.3; p.vx *= 0.985; p.vy *= 0.992; p.x += p.vx; p.y += p.vy; p.a += p.va; p.f += p.vf;
+      ctx.save(); ctx.globalAlpha = fade;
+      ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(1, Math.cos(p.f)); ctx.fillStyle = p.c;
+      if (p.kind === 1) { ctx.beginPath(); ctx.arc(0, 0, p.h, 0, 6.3); ctx.fill(); }
+      else if (p.kind === 2) ctx.fillRect(-p.w, -1.2, p.w * 2, 2.4);
+      else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (++t < T) confettiRaf = requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
   })();
 }

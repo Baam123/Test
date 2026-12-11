@@ -34,8 +34,8 @@ const quiet = (act) => act === 'react' || Object.values(GAMES).some((g) => (g.qu
 /* Logo mỗi trò: mặc định là logo vẽ sẵn (core/icons.js). Nếu trong thư mục logo/ có file ảnh tên <mã trò>.png
    (loto, baucua, oanquan, cochat, cangua, covua, bida, tienlen, xidach, poker) thì tự dùng ảnh đó thay cho logo vẽ sẵn. */
 function renderHome() {
-  $('#gameList').innerHTML = Object.values(GAMES).map((g) =>
-    `<article class="game"><div class="ico${gameIcon(g.id) ? ' gi' : ''}" data-ico="${g.id}">${gameIcon(g.id) || g.icon}</div><div class="grow"><h3>${esc(g.cardTitle)}</h3><p>${esc(g.blurb)}</p></div><button class="btn" data-act="${g.id}">CHƠI</button></article>`).join('');
+  $('#gameList').innerHTML = Object.values(GAMES).map((g, i) =>
+    `<article class="game" style="--i:${i}"><div class="ico${gameIcon(g.id) ? ' gi' : ''}" data-ico="${g.id}">${gameIcon(g.id) || g.icon}</div><div class="grow"><h3>${esc(g.cardTitle)}</h3><p>${esc(g.blurb)}</p></div><button class="btn" data-act="${g.id}">CHƠI</button></article>`).join('');
   for (const g of Object.values(GAMES)) {
     const im = new Image();
     im.alt = ''; im.decoding = 'async';
@@ -45,6 +45,8 @@ function renderHome() {
     };
     im.src = `logo/${g.id}.png`;                       // chưa có file thì không sao, giữ logo vẽ sẵn
   }
+  const home = $('#s-home');                           // lần mở đầu: các thẻ game trồi lên lần lượt (xem css/games.css)
+  if (home) { home.classList.add('intro'); setTimeout(() => home.classList.remove('intro'), 1500); }
 }
 renderHome();
 document.addEventListener('click', (e) => {

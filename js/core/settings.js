@@ -26,7 +26,7 @@ export function syncSettings() {
   $('#setNote').textContent = Snd.cur ? '♪ Đang phát: ' + TRACK_INFO[Snd.cur] : (G.set.music ? '' : 'Nhạc nền đang tắt');
 }
 
-export const THEMES = { casino: '#07070b', neon: '#05060f', giay: '#f6efe0', dem: '#0e1116' };
+export const THEMES = { casino: '#0a0a0f', neon: '#070916', giay: '#f6efe0', dem: '#0d1117' };
 export function applyTheme(t) {
   if (!THEMES[t]) t = 'casino';
   document.documentElement.setAttribute('data-theme', t);

@@ -1,56 +1,60 @@
-/* ---------- giao diện ---------- */
+/* ---------- giao diện ----------
+   VIP là mặc định nằm ở :root (base.css). Ba giao diện còn lại chỉ đổi màu, cùng một bộ hình khối phẳng. */
 html[data-theme="neon"]{
-  --bg:#05060f; --line:#1f2a4a; --gold:#33e1ff; --gold2:#0d8aa8; --red:#ff2e93; --red2:#a8105e;
-  --ink:#d8f6ff; --txt:#e6f6ff; --mute:#7f93a8;
-  --body-bg:radial-gradient(120% 70% at 50% 0%,#1a1550 0%,#070816 50%,#03030a 100%);
-  --surface:#0b1026; --surface2:#080c1e; --soft:#bcd3e6;
-  --card-bg:linear-gradient(160deg,#101635,#0a0e24); --game-bg:linear-gradient(160deg,#121a42,#0a0e24); --modal-bg:linear-gradient(160deg,#141b45,#0a0e24);
-  --btn-bg:linear-gradient(#8ff3ff,#33e1ff 55%,#0fa6c7); --btn-txt:#02202a;
-  --btn-red-bg:linear-gradient(#ff63b2,#ff2e93 55%,#b3125f);
-  --title-grad:linear-gradient(#ffffff,#33e1ff 50%,#9b6bff);
-  --ball-bg:radial-gradient(circle at 32% 28%,#f0feff,#33e1ff 50%,#6a3dff); --ball-txt:#06142a;
-  --ticket-bg:linear-gradient(#111a42,#0b1230); --ticket-line:#33e1ff; --ticket-head:#33e1ff;
+  --bg:#070916; --panel:#0e1226; --line:#1d2850;
+  --gold:#33e1ff; --gold2:#1a8fb0; --red:#ff3d9a; --red2:#b3156a;
+  --ink:#d8f6ff; --txt:#e6f6ff; --mute:#7f93a8; --soft:#bcd3e6;
+  --body-bg:#070916;
+  --surface:#0e1226; --surface2:#141a35;
+  --card-bg:#0e1226; --game-bg:#0e1226; --modal-bg:#111731;
+  --btn-bg:#33e1ff; --btn-txt:#03212b;
+  --btn-red-bg:#ff3d9a; --btn-red-txt:#fff;
+  --ball-bg:#33e1ff; --ball-txt:#06142a;
+  --ticket-bg:#0e1638; --ticket-line:#33e1ff; --ticket-head:#33e1ff;
   --cell-bg:#0a1330; --cell-line:#1f3a66;
-  --cell-empty:repeating-linear-gradient(45deg,#33e1ff10 0 5px,#33e1ff22 5px 6px); --cell-empty-line:#16305a;
-  --mini-bg:#0d1230; --bc-bg:#0d1230; --bc-txt:#4a5a7a;
-  --fade:#03030a; --banner-bg:#a8105e;
-  --felt:radial-gradient(#13245a,#0a1230); --felt-line:#33e1ff55;
-  --ico-bg:radial-gradient(circle at 30% 25%,#4a1a8a,#14083a); --ico-line:#33e1ff66;
+  --cell-empty:#10204a; --cell-empty-line:#16305a;
+  --mini-bg:#141a35; --bc-bg:#141a35; --bc-txt:#4d5d80;
+  --fade:#070916; --overlay:#02030acc; --banner-bg:#b3156a;
+  --felt:#11224f; --felt-line:#2a5a9a;
+  --ico-bg:#141a35; --ico-line:#1d2850;
+  --ring:#33e1ff30;
 }
 html[data-theme="giay"]{
-  --bg:#f6efe0; --line:#d8c9a6; --gold:#9a5b00; --gold2:#c9923a; --red:#c1272d; --red2:#8c1a20;
-  --ink:#2b2112; --txt:#2b2112; --mute:#7a6a4f;
-  --body-bg:linear-gradient(#fbf6ea,#efe5cf);
-  --surface:#fffaf0; --surface2:#fffdf7; --soft:#5a4a30;
-  --card-bg:linear-gradient(160deg,#fffdf6,#f7ecd4); --game-bg:linear-gradient(160deg,#fffdf6,#f5e9cc); --modal-bg:linear-gradient(160deg,#fffdf6,#f3e6c8);
-  --btn-bg:linear-gradient(#f4c25c,#e8a73a 55%,#c07a10); --btn-txt:#2b1700;
-  --btn-red-bg:linear-gradient(#e04a4f,#c1272d 55%,#8c1a20);
-  --title-grad:linear-gradient(#7a4400,#b06a00 55%,#6b3a00);
-  --ball-bg:radial-gradient(circle at 32% 28%,#fff3c4,#e8b43a 50%,#b87400); --ball-txt:#3a1c00;
-  --ticket-bg:linear-gradient(#fffef9,#f7ecd0); --ticket-line:#b06a00; --ticket-head:#8c1a20;
+  --bg:#f6efe0; --panel:#fffaf0; --line:#e3d6b6;
+  --gold:#9a5b00; --gold2:#c9923a; --red:#c1272d; --red2:#8c1a20;
+  --ink:#2b2112; --txt:#2b2112; --mute:#7a6a4f; --soft:#5a4a30;
+  --body-bg:#f6efe0;
+  --surface:#fffaf0; --surface2:#fffdf7;
+  --card-bg:#fffaf0; --game-bg:#fffaf0; --modal-bg:#fffdf7;
+  --btn-bg:#eaa93a; --btn-txt:#2b1700;
+  --btn-red-bg:#c1272d; --btn-red-txt:#fff;
+  --ball-bg:#eaa93a; --ball-txt:#3a1c00;
+  --ticket-bg:#fffef9; --ticket-line:#b06a00; --ticket-head:#8c1a20;
   --cell-bg:#fff; --cell-line:#dccb9b;
-  --cell-empty:repeating-linear-gradient(45deg,#c9a24a1a 0 5px,#c9a24a33 5px 6px); --cell-empty-line:#e9dcb4;
+  --cell-empty:#f4e9c8; --cell-empty-line:#e9dcb4;
   --mini-bg:#fff3d2; --bc-bg:#efe3c6; --bc-txt:#a99a78;
-  --fade:#f3ead6; --overlay:#000a; --banner-bg:#c1272d;
-  --felt:radial-gradient(#2f9a74,#1b6a4f); --felt-line:#1b6a4f88;
-  --ico-bg:radial-gradient(circle at 30% 25%,#e8b43a,#b87400); --ico-line:#b06a0066;
-  --shadow:#0003; --shadow2:#0004;
+  --fade:#f6efe0; --overlay:#000a; --banner-bg:#c1272d;
+  --felt:#23805f; --felt-line:#1b6a4f;
+  --ico-bg:#f4e9c8; --ico-line:#e3d6b6;
+  --shadow:#0002; --shadow2:#0003;
+  --ring:#9a5b0030;
 }
 html[data-theme="dem"]{
-  --bg:#0e1116; --line:#232b38; --gold:#8ab4ff; --gold2:#4f79c9; --red:#ef5350; --red2:#a62b29;
-  --ink:#1c2740; --txt:#e8edf5; --mute:#8793a6;
-  --body-bg:linear-gradient(#10151d,#0b0e13);
-  --surface:#151a22; --surface2:#10141b; --soft:#b5c0d0;
-  --card-bg:linear-gradient(160deg,#171d27,#141922); --game-bg:linear-gradient(160deg,#182030,#141922); --modal-bg:linear-gradient(160deg,#1a2130,#141922);
-  --btn-bg:linear-gradient(#b7d1ff,#8ab4ff 55%,#6b97ea); --btn-txt:#0b1830;
-  --btn-red-bg:linear-gradient(#f26b68,#ef5350 55%,#c63a38);
-  --title-grad:linear-gradient(#ffffff,#cfe0ff 55%,#8ab4ff);
-  --ball-bg:radial-gradient(circle at 32% 28%,#ffffff,#cfe0ff 50%,#8ab4ff); --ball-txt:#0b1830;
-  --ticket-bg:linear-gradient(#ffffff,#eef2f8); --ticket-line:#8ab4ff; --ticket-head:#3a5fb0;
+  --bg:#0d1117; --panel:#151a22; --line:#232b38;
+  --gold:#8ab4ff; --gold2:#4f79c9; --red:#ef5350; --red2:#a62b29;
+  --ink:#1c2740; --txt:#e8edf5; --mute:#8793a6; --soft:#b5c0d0;
+  --body-bg:#0d1117;
+  --surface:#151a22; --surface2:#1b212c;
+  --card-bg:#151a22; --game-bg:#151a22; --modal-bg:#181e28;
+  --btn-bg:#8ab4ff; --btn-txt:#0b1830;
+  --btn-red-bg:#ef5350; --btn-red-txt:#fff;
+  --ball-bg:#cfe0ff; --ball-txt:#0b1830;
+  --ticket-bg:#f3f6fb; --ticket-line:#8ab4ff; --ticket-head:#3a5fb0;
   --cell-bg:#fff; --cell-line:#cdd6e6;
-  --cell-empty:repeating-linear-gradient(45deg,#8ab4ff14 0 5px,#8ab4ff2a 5px 6px); --cell-empty-line:#dbe3f0;
-  --mini-bg:#151a22; --bc-bg:#151a22; --bc-txt:#566176;
-  --fade:#0b0e13; --banner-bg:#a62b29;
-  --felt:radial-gradient(#1f5a4a,#143a30); --felt-line:#2f7a66aa;
-  --ico-bg:radial-gradient(circle at 30% 25%,#35507a,#1b2a44); --ico-line:#8ab4ff55;
+  --cell-empty:#e3eaf6; --cell-empty-line:#dbe3f0;
+  --mini-bg:#1b212c; --bc-bg:#1b212c; --bc-txt:#566176;
+  --fade:#0d1117; --overlay:#000000cc; --banner-bg:#a62b29;
+  --felt:#1a5444; --felt-line:#2f7a66;
+  --ico-bg:#1b212c; --ico-line:#232b38;
+  --ring:#8ab4ff30;
 }

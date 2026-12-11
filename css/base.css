@@ -1,103 +1,126 @@
+/* ---------- giao diện mặc định (VIP) — phẳng, tối giản ----------
+   Các biến màu chia 4 giao diện (xem themes.css). Mọi bề mặt dùng màu đặc + viền mảnh,
+   không đổ bóng, không chuyển sắc; chiều sâu đến từ độ sáng của lớp nền và chuyển động. */
 :root{
-  --bg:#07070b; --panel:#13131b; --line:#2b2b3a;
-  --gold:#e8c867; --gold2:#a8801f; --red:#d3122f; --red2:#8e0a1f;
-  --paper:#fbf2d9; --ink:#3b2a10; --txt:#f3ecd8; --mute:#9a947f;
-  --body-bg:radial-gradient(120% 70% at 50% 0%,#0f4a3a 0%,#08140f 45%,#050507 100%);
-  --surface:#101018; --surface2:#0d0d14; --soft:#cfc8b2;
-  --card-bg:linear-gradient(160deg,#171722,#0f0f17);
-  --game-bg:linear-gradient(160deg,#1a1a26,#101018);
-  --modal-bg:linear-gradient(160deg,#1c1c2a,#101018);
-  --btn-bg:linear-gradient(#f6dd8d,#e8c867 55%,#b8902f); --btn-txt:#3b2205;
-  --btn-red-bg:linear-gradient(#ee3b57,#d3122f 55%,#8e0a1f); --btn-red-txt:#fff;
-  --title-grad:linear-gradient(#fff3bf,#e8c867 55%,#a8801f);
-  --ball-bg:radial-gradient(circle at 32% 28%,#fff6c9,#e8c867 50%,#a8801f); --ball-txt:#4a1a00;
-  --ticket-bg:linear-gradient(#fff8e1,#f3e2b3); --ticket-line:#e8c867; --ticket-head:#7a1020;
-  --cell-bg:#fff; --cell-line:#d9c48a;
-  --cell-empty:repeating-linear-gradient(45deg,#c9a24a22 0 5px,#c9a24a44 5px 6px); --cell-empty-line:#e6d6a5;
-  --mini-bg:#17131a; --bc-bg:#14141c; --bc-txt:#6f6a5a;
-  --fade:#050507; --overlay:#000c; --banner-bg:#7a1020;
-  --felt:radial-gradient(#0f6b52,#0a3d2f); --felt-line:#2a8f6f66;
-  --ico-bg:radial-gradient(circle at 30% 25%,#7a1020,#3a0810); --ico-line:#e8c86766;
-  --shadow:#0007; --shadow2:#000a;
+  --bg:#0a0a0f; --panel:#14141b; --line:#272731;
+  --gold:#e8c867; --gold2:#8f7424; --red:#e5384f; --red2:#a8182d;
+  --paper:#fbf2d9; --ink:#3b2a10; --txt:#f2eee3; --mute:#8f8c7e;
+  --body-bg:#0a0a0f;
+  --surface:#14141b; --surface2:#1b1b24; --soft:#c9c4b0;
+  --card-bg:#14141b;
+  --game-bg:#14141b;
+  --modal-bg:#17171f;
+  --btn-bg:#e8c867; --btn-txt:#1c1503;
+  --btn-red-bg:#e5384f; --btn-red-txt:#fff;
+  --ball-bg:#e8c867; --ball-txt:#2b1a00;
+  --ticket-bg:#fbf4de; --ticket-line:#e8c867; --ticket-head:#8a1424;
+  --cell-bg:#fff; --cell-line:#e3d3a0;
+  --cell-empty:#f1e7c6; --cell-empty-line:#e9dcb4;
+  --mini-bg:#1b1b24; --bc-bg:#1b1b24; --bc-txt:#6a6757;
+  --fade:#0a0a0f; --overlay:#000000cc; --banner-bg:#a8182d;
+  --felt:#0f5a45; --felt-line:#1b7a60;
+  --ico-bg:#1b1b24; --ico-line:#272731;
+  --shadow:#0005; --shadow2:#0008;
+  --ring:#e8c86730;
+  /* hình khối + chuyển động dùng chung */
+  --display:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --r-sm:10px; --r:14px; --r-lg:20px;
+  --e-out:cubic-bezier(.22,1,.36,1);
+  --e-spring:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--txt);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   overscroll-behavior:none}
-body{min-height:100dvh;
-  background:var(--body-bg) fixed}
+body{min-height:100dvh;background:var(--body-bg)}
 #app{max-width:520px;margin:0 auto;
-  padding:max(12px,env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom))}
+  padding:max(12px,env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
 .screen{display:none}.screen.active{display:block}
 button{font:inherit;color:inherit;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
+button:disabled{opacity:.4;cursor:default}
 input{font:inherit}
 
 /* ---------- thương hiệu ---------- */
-.brand{text-align:center;padding:18px 0 10px}
-.logo{display:block;width:84px;height:84px;margin:0 auto 8px;border-radius:22px;
-  box-shadow:0 8px 24px var(--shadow2),0 0 0 2px #ffffff22}
-h1{margin:0;font:900 30px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.14em;
-  background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.brand{text-align:center;padding:22px 0 14px}
+.logo{display:block;width:76px;height:76px;margin:0 auto 12px;border-radius:20px}
+h1{margin:0;font:800 26px/1.1 var(--display);letter-spacing:.22em;color:var(--gold)}
+.brand p{margin:8px 0 0;color:var(--mute);font-size:14px}
 
 /* ---------- nhập liệu / nút ---------- */
-.field{margin:14px 0}
-.field label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
-.field input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
-  background:var(--surface2);color:var(--txt);font-size:17px;outline:none}
-.field input:focus{border-color:var(--gold)}
+.field{margin:16px 0}
+.field label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.field input{width:100%;min-height:50px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);
+  background:var(--surface);color:var(--txt);font-size:17px;outline:none;
+  transition:border-color .2s,box-shadow .2s}
+.field input::placeholder{color:var(--mute);opacity:.7}
+.field input:focus{border-color:var(--gold);box-shadow:0 0 0 4px var(--ring)}
 .codeinput{text-align:center;letter-spacing:.5em;font-weight:800;font-size:26px!important;text-transform:uppercase}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:12px;border:0;
-  font-weight:800;letter-spacing:.06em;color:var(--btn-txt);
-  background:var(--btn-bg);box-shadow:0 4px 14px var(--shadow)}
-.btn:active{transform:translateY(1px)}
-.btn.red{color:var(--btn-red-txt);background:var(--btn-red-bg);border:1px solid #ffd36b88}
-.btn.big{width:100%;padding:16px;font-size:17px}
-.ghostbtn{padding:11px 16px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 20px;border-radius:var(--r);border:0;
+  font-weight:700;letter-spacing:.05em;color:var(--btn-txt);background:var(--btn-bg);
+  transition:transform .14s var(--e-out),opacity .2s,filter .2s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.red{color:var(--btn-red-txt);background:var(--btn-red-bg)}
+.btn.big{width:100%;min-height:54px;padding:15px;font-size:16px}
+.ghostbtn{min-height:44px;padding:10px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);color:var(--txt);font-weight:600;
+  transition:transform .14s var(--e-out),background-color .2s,border-color .2s,color .2s}
+.ghostbtn:active:not(:disabled){transform:scale(.97);background:var(--surface2)}
 .ghostbtn.on{border-color:var(--gold);color:var(--gold)}
-.ghost{background:transparent;border:0;color:var(--gold);padding:8px 6px;font-weight:700}
+.ghost{background:transparent;border:0;color:var(--gold);padding:8px 6px;font-weight:700;transition:opacity .2s}
+.ghost:active{opacity:.6}
 .hint{color:var(--mute);font-size:13px;margin:10px 0}
 .center{text-align:center}
-.divider{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px;margin:18px 0}
+.divider{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:11px;font-weight:600;letter-spacing:.14em;margin:20px 0}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (hover:hover){
+  .btn:hover:not(:disabled){filter:brightness(1.08)}
+  .ghostbtn:hover:not(:disabled){border-color:var(--gold2)}
+  .game:hover{border-color:var(--gold2)}
+}
 
 /* ---------- thẻ game ---------- */
-.games{display:grid;gap:12px;margin-top:8px}
-.game{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;
-  background:var(--game-bg);border:1px solid var(--line)}
-.game .ico{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:28px;
+.games{display:grid;gap:10px;margin-top:10px}
+.game{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--r-lg);
+  background:var(--game-bg);border:1px solid var(--line);
+  transition:transform .18s var(--e-out),border-color .2s}
+.game:active{transform:scale(.985)}
+.game .ico{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;
   background:var(--ico-bg);border:1px solid var(--ico-line)}
 .game .ico.gi{width:62px;height:62px;border:0;background:none;border-radius:16px}
 .game .ico.gi svg,.game .ico.gi img{display:block;width:100%;height:100%}
 .game .ico.gi{overflow:hidden}
 .game .ico.gi img{object-fit:cover}
-.game h3{margin:0 0 2px;font:800 18px Georgia,serif;color:var(--gold)}
-.game p{margin:0;color:var(--mute);font-size:13px}
+.game h3{margin:0 0 3px;font:700 17px/1.2 var(--display);color:var(--txt)}
+.game p{margin:0;color:var(--mute);font-size:13px;line-height:1.4}
 .game .grow{flex:1;min-width:0}
+.game .btn{flex:none;min-height:40px;padding:0 18px;border-radius:99px;font-size:13px;letter-spacing:.08em}
 .game.soon{opacity:.55}
 .tag{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
-.card{background:var(--card-bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
-.card h3{margin:0 0 10px;font:800 15px Georgia,serif;color:var(--gold);letter-spacing:.06em}
+.card{background:var(--card-bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin:12px 0}
+.card h3{margin:0 0 12px;font:700 12px var(--display);color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
 .stepper{display:flex;align-items:center;gap:12px}
-.stepper button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:20px;font-weight:800}
+.stepper button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:20px;font-weight:700;
+  transition:transform .14s var(--e-out),border-color .2s}
+.stepper button:active:not(:disabled){transform:scale(.92)}
 .stepper b{min-width:18px;text-align:center;font-size:18px}
 .segs{display:flex;gap:6px}
-.seg{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-weight:700}
-.seg.on{border-color:var(--gold);color:var(--gold)}
-.how ol{margin:0;padding-left:20px;color:var(--soft);font-size:14px;line-height:1.6}
+.seg{min-height:40px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-weight:600;
+  transition:transform .14s var(--e-out),background-color .2s,border-color .2s,color .2s}
+.seg:active:not(:disabled){transform:scale(.95)}
+.seg.on{border-color:var(--gold);background:var(--gold);color:var(--btn-txt);font-weight:700}
+.how ol{margin:0;padding-left:20px;color:var(--soft);font-size:14px;line-height:1.65}
 .resume{display:grid;gap:8px;margin:14px 0}
 
 /* ---------- phòng ---------- */
 .topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:2px}.topbar>:first-child{justify-self:start}.topbar>:last-child{justify-self:end}.rt{display:flex;align-items:center;gap:4px}
-.roomcode{font-size:12px;letter-spacing:.14em;color:var(--mute)}
-.roomcode b{display:block;text-align:center;font:900 20px Georgia,serif;letter-spacing:.3em;color:var(--gold);margin-top:0}
-.players{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:4px 0 8px}
-.chip{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 11px;border-radius:99px;font-size:13px;line-height:1;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.roomcode{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--mute)}
+.roomcode b{display:block;text-align:center;font:800 20px var(--display);letter-spacing:.3em;color:var(--gold);margin-top:0}
+.players{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border-radius:99px;font-size:13px;line-height:1;border:1px solid var(--line);background:var(--surface);white-space:nowrap;
+  transition:opacity .3s,border-color .2s}
 .chip i{font-style:normal;margin-left:2px;color:var(--gold);font-weight:700}
 .chip.me{border-color:var(--gold)}
 .chip.off{opacity:.45}
-.banner{position:sticky;top:0;z-index:20;margin:-14px -14px 10px;padding:9px 14px;text-align:center;font-size:14px;
+.banner{position:sticky;top:0;z-index:20;margin:-14px -16px 10px;padding:10px 16px;text-align:center;font-size:14px;font-weight:600;
   background:var(--banner-bg);color:#fff}
