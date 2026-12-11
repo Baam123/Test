@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07070b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cùng Chơi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Cùng Chơi</title>
+<script>try{var t=JSON.parse(localStorage.getItem('bc_theme'));if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/games.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/themes.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== SẢNH ===== -->
+  <section id="s-home" class="screen active">
+    <button class="gear abs" data-act="settings" aria-label="Cài đặt">⚙</button>
+    <header class="brand">
+      <img class="logo" src="icon-192.png" alt="Cùng Chơi" width="84" height="84">
+      <h1>CÙNG CHƠI</h1>
+      <p>Chơi cùng nhau các trò chơi dân gian</p>
+    </header>
+
+    <div class="field">
+      <label for="inName">Tên của bạn</label>
+      <input id="inName" maxlength="14" placeholder="VD: Bơ" autocomplete="off">
+    </div>
+
+    <div id="resumeBox" class="resume"></div>
+
+    <div class="games" id="gameList">
+    </div>
+    <button id="btnInstall" class="ghostbtn install" data-act="install" hidden>📲 Cài Cùng Chơi vào máy</button>
+    <p id="iosHint" class="hint center" hidden>Trên iPhone: bấm nút Chia sẻ rồi chọn "Thêm vào Màn hình chính" để cài.</p>
+    <p class="foot">Made with ❤️ by <strong>QuyCo</strong></p>
+  </section>
+
+  <!-- ===== LÔ TÔ: TẠO / VÀO PHÒNG ===== -->
+  <section id="s-loto" class="screen">
+    <div class="topbar">
+      <button class="ghost" data-act="back">‹ Quay lại</button>
+      <div class="roomcode" id="gameTitle">LÔ TÔ</div>
+      <button class="gear" data-act="settings" aria-label="Cài đặt">⚙</button>
+    </div>
+    <div class="card" id="soloCard" hidden>
+      <h3>Chơi với máy</h3>
+      <p class="hint" style="margin-top:0">Không cần mạng, không cần ai khác: bạn đấu với 3 máy. Chỉnh số máy và độ khó trong phòng chờ.</p>
+      <button class="btn big" data-act="solo">🤖 CHƠI VỚI MÁY</button>
+    </div>
+    <div class="divider">HOẶC CHƠI VỚI BẠN BÈ</div>
+    <div class="card">
+      <h3>Tạo phòng mới</h3>
+      <p id="createHint" class="hint" style="margin-top:0">Bạn làm chủ phòng: điện thoại của bạn sẽ hô số. Gửi mã phòng cho người chơi cùng.</p>
+      <div class="field" style="margin-top:0">
+        <label for="inPin">Mật khẩu phòng (không bắt buộc)</label>
+        <input id="inPin" maxlength="6" inputmode="numeric" placeholder="Để trống = ai có mã cũng vào được" autocomplete="off">
+      </div>
+      <button class="btn big" data-act="create">TẠO PHÒNG</button>
+    </div>
+    <div class="divider">HOẶC</div>
+    <div class="card">
+      <h3>Vào phòng bằng mã</h3>
+      <div class="field" style="margin-top:0">
+        <input id="inCode" class="codeinput" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" inputmode="text">
+      </div>
+      <div class="field">
+        <label for="inJoinPin">Mật khẩu phòng (nếu có)</label>
+        <input id="inJoinPin" maxlength="6" inputmode="numeric" placeholder="Chủ phòng cho bạn biết" autocomplete="off">
+      </div>
+      <button class="btn red big" data-act="join">VÀO PHÒNG</button>
+    </div>
+  </section>
+
+  <!-- ===== PHÒNG ===== -->
+  <section id="s-room" class="screen">
+    <div id="rBanner" class="banner" hidden></div>
+    <div class="topbar">
+      <button class="ghost" data-act="leave">‹ Thoát</button>
+      <div class="roomcode"><span id="rCodeLb">MÃ PHÒNG</span><span id="rLock" hidden> 🔒</span><b id="rCode"></b></div>
+      <div class="rt"><button class="ghost" data-act="share">Mời</button><button class="gear" data-act="settings" aria-label="Cài đặt">⚙</button></div>
+    </div>
+    <div id="rPlayers" class="players"></div>
+    <div class="react">
+      <button data-act="react" data-e="😂">😂</button><button data-act="react" data-e="👏">👏</button>
+      <button data-act="react" data-e="😱">😱</button><button data-act="react" data-e="❤️">❤️</button>
+      <button data-act="react" data-e="🔥">🔥</button><button data-act="react" data-e="😭">😭</button>
+    </div>
+
+    <div id="rLobby"></div>
+
+    <div id="rGame" hidden>
+      <div id="rStage" class="stage"></div>
+      <div id="rTickets"></div>
+    </div>
+    <div id="rSheet" class="overlay" hidden>
+      <div class="modal">
+        <h2>Bảng số đã hô</h2>
+        <div id="boardGrid" class="boardgrid"></div>
+        <button class="btn" data-act="closeboard">ĐÓNG</button>
+      </div>
+    </div>
+
+    <div id="rTL" hidden></div>
+    <div id="rOQ" hidden></div>
+    <div id="rXD" hidden></div>
+    <div id="rPK" hidden></div>
+    <div id="rCC" hidden></div>
+    <div id="rBC" hidden></div>
+    <div id="rLD" hidden></div>
+    <div id="rCV" hidden></div>
+    <div id="rBI" hidden></div>
+
+    <div id="rKinhBar" class="kinhbar" hidden></div>
+    <div id="rOver" class="overlay" hidden></div>
+  </section>
+</div>
+
+<div id="rSettings" class="overlay" hidden>
+  <div class="modal set">
+    <h2>Cài đặt</h2>
+    <div class="setsec">Giao diện</div>
+    <div class="themes">
+        <button class="sw" data-act="theme" data-v="casino" style="background:linear-gradient(135deg,#0f4a3a,#a8801f 60%,#e8c867)">VIP</button>
+        <button class="sw" data-act="theme" data-v="neon" style="background:linear-gradient(135deg,#1a1550,#6a3dff 55%,#33e1ff)">Neon</button>
+        <button class="sw" data-act="theme" data-v="giay" style="background:linear-gradient(135deg,#fbf6ea,#e8b43a);color:#3a1c00;text-shadow:none">Giấy</button>
+        <button class="sw" data-act="theme" data-v="dem" style="background:linear-gradient(135deg,#10151d,#35507a 60%,#8ab4ff)">Đêm</button>
+      </div>
+    <div class="setsec">Âm thanh</div>
+    <div class="setrow"><span class="lb">Hiệu ứng âm thanh<small>Hô số, đánh bài, chặt, KINH…</small></span>
+      <label class="tg"><input type="checkbox" id="setSfx" aria-label="Hiệu ứng âm thanh"><i></i></label></div>
+    <div class="vol"><span>🔈</span><input type="range" id="setSfxVol" min="0" max="100" step="5" aria-label="Âm lượng hiệu ứng"><span>🔊</span></div>
+    <div class="setrow"><span class="lb">Đọc số bằng giọng Việt<small id="setSayNote">Lô tô: đọc to mỗi số được hô</small></span>
+      <label class="tg"><input type="checkbox" id="setSay" aria-label="Đọc số"><i></i></label></div>
+    <div class="setrow"><span class="lb">Nhạc nền<small>Tự sinh, không tốn dung lượng</small></span>
+      <label class="tg"><input type="checkbox" id="setMus" aria-label="Nhạc nền"><i></i></label></div>
+    <div class="vol"><span>🔈</span><input type="range" id="setMusVol" min="0" max="100" step="5" aria-label="Âm lượng nhạc"><span>🔊</span></div>
+    <div class="tracks" id="setTracks">
+      <button class="seg" data-act="track" data-v="auto">✨ Tự động theo giao diện</button>
+      <button class="seg" data-act="track" data-v="jazz">🎷 Casino Jazz</button>
+      <button class="seg" data-act="track" data-v="lofi">🌙 Lofi Đêm</button>
+      <button class="seg" data-act="track" data-v="synth">🌆 Neon Synth</button>
+      <button class="seg" data-act="track" data-v="xuan">🎋 Hội Xuân</button>
+    </div>
+    <div class="setnote" id="setNote"></div>
+    <div class="setsec">Khác</div>
+    <div class="setrow"><span class="lb">Hoạt ảnh<small>Chia bài, lật bài, quân cờ, số chạy…</small></span>
+      <label class="tg"><input type="checkbox" id="setAnim" aria-label="Hoạt ảnh"><i></i></label></div>
+    <div class="setrow"><span class="lb">Rung<small>Khi tới lượt, có số mới, báo lỗi</small></span>
+      <label class="tg"><input type="checkbox" id="setVib" aria-label="Rung"><i></i></label></div>
+    <button class="btn" data-act="closeset">XONG</button>
+  </div>
+</div>
+
+<div id="busy" class="busy" hidden>
+  <div><div class="spin"></div><div id="busyMsg">Đang kết nối…</div>
+  <p><button class="ghostbtn" data-act="cancelbusy">Hủy</button></p></div>
+</div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+
+<script src="peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

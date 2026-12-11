@@ -1,0 +1,103 @@
+:root{
+  --bg:#07070b; --panel:#13131b; --line:#2b2b3a;
+  --gold:#e8c867; --gold2:#a8801f; --red:#d3122f; --red2:#8e0a1f;
+  --paper:#fbf2d9; --ink:#3b2a10; --txt:#f3ecd8; --mute:#9a947f;
+  --body-bg:radial-gradient(120% 70% at 50% 0%,#0f4a3a 0%,#08140f 45%,#050507 100%);
+  --surface:#101018; --surface2:#0d0d14; --soft:#cfc8b2;
+  --card-bg:linear-gradient(160deg,#171722,#0f0f17);
+  --game-bg:linear-gradient(160deg,#1a1a26,#101018);
+  --modal-bg:linear-gradient(160deg,#1c1c2a,#101018);
+  --btn-bg:linear-gradient(#f6dd8d,#e8c867 55%,#b8902f); --btn-txt:#3b2205;
+  --btn-red-bg:linear-gradient(#ee3b57,#d3122f 55%,#8e0a1f); --btn-red-txt:#fff;
+  --title-grad:linear-gradient(#fff3bf,#e8c867 55%,#a8801f);
+  --ball-bg:radial-gradient(circle at 32% 28%,#fff6c9,#e8c867 50%,#a8801f); --ball-txt:#4a1a00;
+  --ticket-bg:linear-gradient(#fff8e1,#f3e2b3); --ticket-line:#e8c867; --ticket-head:#7a1020;
+  --cell-bg:#fff; --cell-line:#d9c48a;
+  --cell-empty:repeating-linear-gradient(45deg,#c9a24a22 0 5px,#c9a24a44 5px 6px); --cell-empty-line:#e6d6a5;
+  --mini-bg:#17131a; --bc-bg:#14141c; --bc-txt:#6f6a5a;
+  --fade:#050507; --overlay:#000c; --banner-bg:#7a1020;
+  --felt:radial-gradient(#0f6b52,#0a3d2f); --felt-line:#2a8f6f66;
+  --ico-bg:radial-gradient(circle at 30% 25%,#7a1020,#3a0810); --ico-line:#e8c86766;
+  --shadow:#0007; --shadow2:#000a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  overscroll-behavior:none}
+body{min-height:100dvh;
+  background:var(--body-bg) fixed}
+#app{max-width:520px;margin:0 auto;
+  padding:max(12px,env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom))}
+.screen{display:none}.screen.active{display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+input{font:inherit}
+
+/* ---------- thương hiệu ---------- */
+.brand{text-align:center;padding:18px 0 10px}
+.logo{display:block;width:84px;height:84px;margin:0 auto 8px;border-radius:22px;
+  box-shadow:0 8px 24px var(--shadow2),0 0 0 2px #ffffff22}
+h1{margin:0;font:900 30px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.14em;
+  background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:6px 0 0;color:var(--mute);font-size:14px}
+
+/* ---------- nhập liệu / nút ---------- */
+.field{margin:14px 0}
+.field label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.field input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--txt);font-size:17px;outline:none}
+.field input:focus{border-color:var(--gold)}
+.codeinput{text-align:center;letter-spacing:.5em;font-weight:800;font-size:26px!important;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:12px;border:0;
+  font-weight:800;letter-spacing:.06em;color:var(--btn-txt);
+  background:var(--btn-bg);box-shadow:0 4px 14px var(--shadow)}
+.btn:active{transform:translateY(1px)}
+.btn.red{color:var(--btn-red-txt);background:var(--btn-red-bg);border:1px solid #ffd36b88}
+.btn.big{width:100%;padding:16px;font-size:17px}
+.ghostbtn{padding:11px 16px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:600}
+.ghostbtn.on{border-color:var(--gold);color:var(--gold)}
+.ghost{background:transparent;border:0;color:var(--gold);padding:8px 6px;font-weight:700}
+.hint{color:var(--mute);font-size:13px;margin:10px 0}
+.center{text-align:center}
+.divider{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px;margin:18px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ---------- thẻ game ---------- */
+.games{display:grid;gap:12px;margin-top:8px}
+.game{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;
+  background:var(--game-bg);border:1px solid var(--line)}
+.game .ico{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:28px;
+  background:var(--ico-bg);border:1px solid var(--ico-line)}
+.game .ico.gi{width:62px;height:62px;border:0;background:none;border-radius:16px}
+.game .ico.gi svg,.game .ico.gi img{display:block;width:100%;height:100%}
+.game .ico.gi{overflow:hidden}
+.game .ico.gi img{object-fit:cover}
+.game h3{margin:0 0 2px;font:800 18px Georgia,serif;color:var(--gold)}
+.game p{margin:0;color:var(--mute);font-size:13px}
+.game .grow{flex:1;min-width:0}
+.game.soon{opacity:.55}
+.tag{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.card{background:var(--card-bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.card h3{margin:0 0 10px;font:800 15px Georgia,serif;color:var(--gold);letter-spacing:.06em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:20px;font-weight:800}
+.stepper b{min-width:18px;text-align:center;font-size:18px}
+.segs{display:flex;gap:6px}
+.seg{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-weight:700}
+.seg.on{border-color:var(--gold);color:var(--gold)}
+.how ol{margin:0;padding-left:20px;color:var(--soft);font-size:14px;line-height:1.6}
+.resume{display:grid;gap:8px;margin:14px 0}
+
+/* ---------- phòng ---------- */
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:2px}.topbar>:first-child{justify-self:start}.topbar>:last-child{justify-self:end}.rt{display:flex;align-items:center;gap:4px}
+.roomcode{font-size:12px;letter-spacing:.14em;color:var(--mute)}
+.roomcode b{display:block;text-align:center;font:900 20px Georgia,serif;letter-spacing:.3em;color:var(--gold);margin-top:0}
+.players{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:4px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 11px;border-radius:99px;font-size:13px;line-height:1;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.chip i{font-style:normal;margin-left:2px;color:var(--gold);font-weight:700}
+.chip.me{border-color:var(--gold)}
+.chip.off{opacity:.45}
+.banner{position:sticky;top:0;z-index:20;margin:-14px -14px 10px;padding:9px 14px;text-align:center;font-size:14px;
+  background:var(--banner-bg);color:#fff}
