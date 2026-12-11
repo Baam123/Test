@@ -14,10 +14,10 @@ import { applyMove, cellOf, clonePos, isSpecial, LANE0, laneCell, legalMoves, ne
 
 const ROLL_MS = 1000, STEP_MS = 150, TAIL = 350, KICK_EXTRA = 350;   // xúc xắc lắc, mỗi ô ngựa đi, chờ thêm cuối nước, chờ thêm khi đá quân
 const SEAT = [
-  { n: 'Đỏ', c: '#d93a3a', l: '#ffb9b9', d: '#8e1b1b' },
-  { n: 'Vàng', c: '#e8b63a', l: '#ffe7a8', d: '#7a5a08' },
-  { n: 'Xanh dương', c: '#2b78c2', l: '#b3d8f7', d: '#16487a' },
-  { n: 'Xanh lá', c: '#2fa66a', l: '#b0ebcd', d: '#17683f' },
+  { n: 'Đỏ', c: '#e5484d', l: '#ffc9cb', d: '#8f1d22' },
+  { n: 'Vàng', c: '#f2b632', l: '#ffe9b0', d: '#7a5600' },
+  { n: 'Xanh dương', c: '#3b8de0', l: '#bddcfb', d: '#164b84' },
+  { n: 'Xanh lá', c: '#2fb36d', l: '#b7efd0', d: '#12683c' },
 ];
 const LD_V = 2;                       // đời bàn: 2 = vòng 56 ô + luật chặn (ván lưu từ bản 52 ô không dùng lại được)
 const PREF = [0, 2, 1, 3];            // người thật ngồi ghế nào trước: 2 người thì ngồi đối diện nhau
@@ -215,22 +215,22 @@ function boardSvg(m) {
   for (let s = 0; s < 4; s++) {                                              // chuồng: khung vuông 6×6 ở góc
     const a = rot(9, 9, m - s), b = rot(15, 15, m - s), i = rot(10, 10, m - s), j = rot(14, 14, m - s);
     o.push(`<rect x="${Math.min(a[1], b[1])}" y="${Math.min(a[0], b[0])}" width="6" height="6" rx=".7" fill="${SEAT[s].c}"/>`);
-    o.push(`<rect x="${Math.min(i[1], j[1])}" y="${Math.min(i[0], j[0])}" width="4" height="4" rx=".6" fill="${SEAT[s].l}" opacity=".55"/>`);
-    for (let h = 0; h < 4; h++) { const [y, x] = slotXY(s, h, m); o.push(`<circle cx="${x}" cy="${y}" r=".66" fill="#0003" stroke="#fff8" stroke-width=".07"/>`); }
+    o.push(`<rect x="${Math.min(i[1], j[1])}" y="${Math.min(i[0], j[0])}" width="4" height="4" rx=".6" fill="#fff" opacity=".28"/>`);
+    for (let h = 0; h < 4; h++) { const [y, x] = slotXY(s, h, m); o.push(`<circle cx="${x}" cy="${y}" r=".66" fill="#00000026" stroke="#ffffff59" stroke-width=".06"/>`); }
   }
   RING.forEach(([r, c], i) => {
     const [y, x] = cellXY(r, c, m), start = i % PER_SEAT === 0;
-    o.push(`<rect x="${(x - 0.46).toFixed(2)}" y="${(y - 0.46).toFixed(2)}" width=".92" height=".92" rx=".16" fill="${start ? SEAT[i / PER_SEAT].c : '#f4ecd6'}" stroke="${start ? '#fff' : '#0003'}" stroke-width="${start ? '.1' : '.05'}"/>`);
+    o.push(`<rect x="${(x - 0.46).toFixed(2)}" y="${(y - 0.46).toFixed(2)}" width=".92" height=".92" rx=".16" fill="${start ? SEAT[i / PER_SEAT].c : '#f4ecd6'}"/>`);
     if (start) o.push(`<text x="${x}" y="${(y + 0.2).toFixed(2)}" text-anchor="middle" font-size=".62" fill="#fff" font-weight="800">★</text>`);
   });
   for (let s = 0; s < 4; s++) {
     for (let j = 1; j <= 6; j++) {
       const [r, c] = laneCell(s, j), [y, x] = cellXY(r, c, m);
-      o.push(`<rect x="${(x - 0.46).toFixed(2)}" y="${(y - 0.46).toFixed(2)}" width=".92" height=".92" rx=".16" fill="${SEAT[s].l}" stroke="${SEAT[s].c}" stroke-width=".08"/>`);
+      o.push(`<rect x="${(x - 0.46).toFixed(2)}" y="${(y - 0.46).toFixed(2)}" width=".92" height=".92" rx=".16" fill="${SEAT[s].l}"/>`);
       o.push(`<text x="${x}" y="${(y + 0.21).toFixed(2)}" text-anchor="middle" font-size=".64" fill="${SEAT[s].d}" font-weight="800">${j}</text>`);
     }
   }
-  o.push('<rect x="7.04" y="7.04" width=".92" height=".92" rx=".16" fill="#0007"/>');      // ô chính giữa: trang trí, 4 tam giác nhỏ hướng về đường đích của từng màu
+  o.push('<rect x="7.04" y="7.04" width=".92" height=".92" rx=".16" fill="#00000066"/>');      // ô chính giữa: trang trí, 4 tam giác nhỏ hướng về đường đích của từng màu
   for (let s = 0; s < 4; s++) {
     const pts = [[7.9, 7.1], [7.9, 7.9], [7.5, 7.5]].map(([y, x]) => rot(y, x, m - s)).map(([y, x]) => x.toFixed(2) + ',' + y.toFixed(2)).join(' ');
     o.push(`<polygon points="${pts}" fill="${SEAT[s].c}"/>`);

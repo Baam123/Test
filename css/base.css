@@ -22,6 +22,9 @@
   --ico-bg:#1b1b24; --ico-line:#272731;
   --shadow:#0005; --shadow2:#0008;
   --ring:#e8c86730;
+  --card-face:#fffefb; --card-back:#a3263a; --card-back-line:#e8c867;
+  --pl-red:#e5484d; --pl-yel:#f2b632; --pl-blu:#3b8de0; --pl-grn:#2fb36d;   /* màu quân / ghế dùng chung các game cờ */
+  --sq-l:#ebe0c6; --sq-d:#a98355; --trk:#f4ecd6;                              /* ô sáng / ô tối bàn cờ vua, ô đường đi cá ngựa */
   /* hình khối + chuyển động dùng chung */
   --display:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   --r-sm:10px; --r:14px; --r-lg:20px;
