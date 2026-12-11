@@ -20,6 +20,7 @@ html[data-theme="neon"]{
   --ring:#33e1ff30;
   --card-back:#1b2a73; --card-back-line:#33e1ff;
   --sq-l:#aebfdc; --sq-d:#4a6396;
+  --bi-wood:#12183f; --bi-band:#0a5560; --bi-cloth:#0f7a86; --bi-pocket:#050714;
 }
 html[data-theme="giay"]{
   --bg:#f6efe0; --panel:#fffaf0; --line:#e3d6b6;
@@ -42,6 +43,7 @@ html[data-theme="giay"]{
   --ring:#9a5b0030;
   --card-back:#b3402e; --card-back-line:#f6d58a;
   --sq-l:#f6e9c9; --sq-d:#c99a5b;
+  --bi-wood:#a9753f; --bi-band:#1d7452; --bi-cloth:#2f9b6e; --bi-pocket:#1c140c;
 }
 html[data-theme="dem"]{
   --bg:#0d1117; --panel:#151a22; --line:#232b38;
@@ -63,4 +65,5 @@ html[data-theme="dem"]{
   --ring:#8ab4ff30;
   --card-back:#2c4a86; --card-back-line:#a9c8ff;
   --sq-l:#d8e0ec; --sq-d:#5b7396;
+  --bi-wood:#2a3345; --bi-band:#14473a; --bi-cloth:#1f6e57; --bi-pocket:#07090d;
 }

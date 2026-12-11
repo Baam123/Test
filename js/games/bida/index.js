@@ -207,36 +207,22 @@ function paintBg() {
   const w = Math.round(TW * S), h = Math.round(TH * S), d = dpr();
   const bg = document.createElement('canvas'); bg.width = Math.round(w * d); bg.height = Math.round(h * d);
   const c = bg.getContext('2d'); c.scale(d, d);
-  /* gỗ viền */
-  let g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#7a4a22'); g.addColorStop(0.5, '#5e3516'); g.addColorStop(1, '#4a2a12');
-  c.fillStyle = g; c.beginPath(); rr(c, 0, 0, w, h, 16 * S / 2.2); c.fill();
-  c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1.2; c.beginPath(); rr(c, 0.6, 0.6, w - 1.2, h - 1.2, 16 * S / 2.2); c.stroke();
-  /* băng đệm (xanh đậm) quanh vải */
-  c.fillStyle = '#0d5a37'; c.beginPath(); rr(c, sx(0) - 3.4 * S, sy(L) - 3.4 * S, W * S + 6.8 * S, L * S + 6.8 * S, 5 * S); c.fill();
-  /* vải */
-  g = c.createRadialGradient(sx(W / 2), sy(L / 2), 10 * S, sx(W / 2), sy(L / 2), 150 * S);
-  g.addColorStop(0, '#2aa468'); g.addColorStop(1, '#16794a');
-  c.fillStyle = g; c.fillRect(sx(0), sy(L), W * S, L * S);
-  let sd = 7; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;     // vân vải: chấm li ti cố định
-  for (let i = 0; i < 1100; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; c.fillRect(sx(0) + rnd() * W * S, sy(L) + rnd() * L * S, 1.1, 1.1); }
-  c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 1.4; c.beginPath(); rr(c, sx(0) - 3.4 * S, sy(L) - 3.4 * S, W * S + 6.8 * S, L * S + 6.8 * S, 5 * S); c.stroke();   // mép băng đệm
-  c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1.2; c.strokeRect(sx(0), sy(L), W * S, L * S);
+  const css = getComputedStyle(document.documentElement), tone = (v, f) => css.getPropertyValue(v).trim() || f;
+  /* gỗ viền, băng đệm, vải: các mảng màu đặc, lấy màu theo giao diện đang dùng */
+  c.fillStyle = tone('--bi-wood', '#3d2616'); c.beginPath(); rr(c, 0, 0, w, h, 16 * S / 2.2); c.fill();
+  c.fillStyle = tone('--bi-band', '#0f6a43'); c.beginPath(); rr(c, sx(0) - 3.4 * S, sy(L) - 3.4 * S, W * S + 6.8 * S, L * S + 6.8 * S, 5 * S); c.fill();
+  c.fillStyle = tone('--bi-cloth', '#1a8a58'); c.fillRect(sx(0), sy(L), W * S, L * S);
   /* đường đầu bàn, chấm đầu bàn / cuối bàn */
-  c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1; c.beginPath(); c.moveTo(sx(0), sy(HEAD_X)); c.lineTo(sx(W), sy(HEAD_X)); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.28)';
+  c.strokeStyle = 'rgba(255,255,255,.24)'; c.lineWidth = 1; c.beginPath(); c.moveTo(sx(0), sy(HEAD_X)); c.lineTo(sx(W), sy(HEAD_X)); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.3)';
   for (const x of [HEAD_X, FOOT_X]) { c.beginPath(); c.arc(sx(W / 2), sy(x), 0.9 * S, 0, 6.2832); c.fill(); }
   /* chấm trang trí trên gỗ */
-  c.fillStyle = 'rgba(240,226,190,.75)';
+  c.fillStyle = 'rgba(255,255,255,.42)';
   for (const k of [1, 2, 3, 5, 6, 7]) for (const y of [-M / 2 - 1.8, W + M / 2 + 1.8]) { c.beginPath(); c.arc(sx(y), sy((L * k) / 8), 0.75 * S, 0, 6.2832); c.fill(); }
   for (const k of [1, 2, 3]) for (const x of [-M / 2 - 1.8, L + M / 2 + 1.8]) { c.beginPath(); c.arc(sx((W * k) / 4), sy(x), 0.75 * S, 0, 6.2832); c.fill(); }
   /* lỗ */
-  for (const P of POCKETS) {
-    const px = sx(P[1]), py = sy(P[0]), r = (P[2] - 0.3) * S;
-    const rg = c.createRadialGradient(px, py, r * 0.2, px, py, r);
-    rg.addColorStop(0, '#000'); rg.addColorStop(0.8, '#0a0a0a'); rg.addColorStop(1, '#1c120a');
-    c.fillStyle = rg; c.beginPath(); c.arc(px, py, r, 0, 6.2832); c.fill();
-    c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1.5; c.stroke();
-  }
+  c.fillStyle = tone('--bi-pocket', '#0b0b0e');
+  for (const P of POCKETS) { c.beginPath(); c.arc(sx(P[1]), sy(P[0]), (P[2] - 0.3) * S, 0, 6.2832); c.fill(); }
   return bg;
 }
 /* hướng xoay của từng bi (chỉ để vẽ); bi nào chưa lăn thì số quay mặt về phía người chơi */
@@ -264,15 +250,11 @@ function drawCue(c, cx, cy, vx, vy, pull, lat, alpha) {
     c.fillStyle = fill; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(cc[0], cc[1]); c.lineTo(d[0], d[1]); c.closePath(); c.fill();
   };
   c.save(); c.globalAlpha = alpha; c.lineJoin = 'round';
-  c.save(); c.translate(2.5, 3.5); c.globalAlpha = alpha * 0.22; seg(0, 152, '#000'); c.restore();     // bóng đổ
-  const p0 = pt(0, 0), p1 = pt(152, 0), g = c.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
-  g.addColorStop(0, '#f3e4bd'); g.addColorStop(0.5, '#d9ae6a'); g.addColorStop(0.6, '#8a5427'); g.addColorStop(1, '#2a170b');
-  seg(2.6, 152, g);
+  c.save(); c.translate(2, 3); c.globalAlpha = alpha * 0.18; seg(0, 152, '#000'); c.restore();     // bóng đổ nhẹ
+  seg(2.6, 96, '#ecd7a8'); seg(96, 152, '#2f2218');                       // thân gậy hai mảng màu đặc: gỗ sáng và cán tối
   seg(0.7, 2.6, '#f4f1e6');                                                // đầu nối trắng
   seg(0, 0.7, '#3f93d6');                                                  // đầu gậy xanh (phấn)
   seg(96, 98.5, '#c9a24a'); seg(99.5, 100.4, '#c9a24a');                   // vòng trang trí
-  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = Math.max(1, 0.28 * S);   // vệt sáng dọc thân gậy
-  c.beginPath(); const h0 = pt(3, wAt(3) * 0.45), h1 = pt(150, wAt(150) * 0.45); c.moveTo(h0[0], h0[1]); c.lineTo(h1[0], h1[1]); c.stroke();
   c.restore();
 }
 /* quãng kéo lại của gậy (điểm ảnh) theo thời gian trước cú đánh: kéo ra, nghỉ một nhịp rồi đẩy tới */
@@ -307,7 +289,8 @@ function setWarn(w) { if ((G.biWarn || '') !== w) { G.biWarn = w; renderActionBa
 export function biDraw() {
   const st = G.st, bi = st.bi, cv = $('#biCv');
   if (!bi || !cv || !cv.width) return;
-  if (!G.biBg) G.biBg = paintBg();
+  const th = document.documentElement.dataset.theme || '';
+  if (!G.biBg || G.biBgTheme !== th) { G.biBg = paintBg(); G.biBgTheme = th; }          // đổi giao diện thì vẽ lại màu bàn
   const d = dpr(), c = cv.getContext('2d');
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(G.biBg, 0, 0);
   c.setTransform(d, 0, 0, d, 0, 0);
@@ -317,7 +300,12 @@ export function biDraw() {
   if (mine && bi.hand === 'kitchen') { c.fillStyle = 'rgba(255,255,255,.10)'; c.fillRect(sx(0), sy(HEAD_X), W * S, HEAD_X * S); }
   /* bi rơi lỗ: thu nhỏ dần */
   const an = G.biAnim;
-  if (an) for (const p of an.sim.potted) { const k = (an.sim.t - p.t) / 0.22; if (k < 1) { const P = POCKETS[p.pocket]; drawBall(c, p.id, sx(P[1]), sy(P[0]), r, 1 - k, 1 - 0.6 * k); } }
+  if (an) for (const p of an.sim.potted) {
+    const k = (an.sim.t - p.t) / 0.22, P = POCKETS[p.pocket];
+    if (k < 1) drawBall(c, p.id, sx(P[1]), sy(P[0]), r, 1 - k, 1 - 0.6 * k);
+    const k2 = (an.sim.t - p.t) / 0.45;                                   // vòng sáng loang ra ở miệng lỗ khi bi rơi
+    if (k2 >= 0 && k2 < 1) { c.save(); c.globalAlpha = 0.85 * (1 - k2); c.lineWidth = 2; c.strokeStyle = '#fff'; c.beginPath(); c.arc(sx(P[1]), sy(P[0]), (P[2] + 0.5 + k2 * 5) * S, 0, 6.2832); c.stroke(); c.restore(); }
+  }
   /* cú đánh đang diễn ra: cơ kéo lại, đẩy tới, mờ dần */
   if (an && an.shot.from[0]) {
     const cu0 = an.shot.from[0], [vx, vy] = toScr(an.shot.dx, an.shot.dy), now = performance.now();
@@ -346,7 +334,7 @@ export function biDraw() {
         for (const P of POCKETS) { const wx = P[0] - op[0], wy = P[1] - op[1], pr = wx * ln.ox + wy * ln.oy; if (pr <= 0) continue; const perp = Math.abs(wx * ln.oy - wy * ln.ox); if (perp < P[2] - 0.25 * R && pr < hd) { hd = pr; hp = P; } }
         if (hp) {
           const gx = sx(hp[1]), gy = sy(hp[0]);
-          c.save(); c.shadowColor = 'rgba(255,214,80,.95)'; c.shadowBlur = 10; c.lineWidth = 2.4; c.strokeStyle = 'rgba(255,214,80,.95)'; c.beginPath(); c.arc(gx, gy, (hp[2] + 1.2) * S, 0, 6.2832); c.stroke(); c.restore();
+          c.save(); c.lineWidth = 2.6; c.strokeStyle = 'rgba(255,214,80,.95)'; c.beginPath(); c.arc(gx, gy, (hp[2] + 1.2) * S, 0, 6.2832); c.stroke(); c.restore();
         }
         c.lineWidth = 2.2; c.strokeStyle = 'rgba(255,214,80,.95)'; c.beginPath(); c.moveTo(sx(op[1]), sy(op[0])); c.lineTo(sx(op[1] + ln.oy * 34), sy(op[0] + ln.ox * 34)); c.stroke();
         c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(ex, ey); c.lineTo(sx(ln.gy + ln.ty * 16), sy(ln.gx + ln.tx * 16)); c.stroke();

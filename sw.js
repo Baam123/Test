@@ -1,7 +1,7 @@
 /* Service worker cho Cùng Chơi: chạy được khi mất mạng (trừ phần kết nối nhiều người).
    Mọi file cùng nguồn đều lấy từ mạng trước (có kiểm tra bản mới), rớt mạng mới dùng bản đã lưu,
    để file mới và file cũ không bao giờ bị trộn lẫn sau một lần cập nhật. */
-const CACHE = 'banchoi-v38';
+const CACHE = 'banchoi-v39';
 const ASSETS = [
   './', 'index.html', 'manifest.json', 'peerjs.min.js', 'icon-192.png', 'icon-512.png',
   'css/base.css', 'css/games.css', 'css/settings.css', 'css/themes.css',

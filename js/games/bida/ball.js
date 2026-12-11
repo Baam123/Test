@@ -101,9 +101,9 @@ export function ballSprite(id, m, rpx, ver, tag = '') {
         }
       }
       /* ánh sáng */
-      const diff = Math.max(0, X * lx + Y * ly + Z * lz), sh = 0.36 + 0.7 * diff;
-      const rim = 0.8 + 0.2 * Z;
-      const nh = Math.max(0, X * hx + Y * hy + Z * hz), spec = Math.pow(nh, 64) * 140;
+      const diff = Math.max(0, X * lx + Y * ly + Z * lz), sh = 0.74 + 0.3 * diff;
+      const rim = 0.9 + 0.1 * Z;
+      const nh = Math.max(0, X * hx + Y * hy + Z * hz), spec = Math.pow(nh, 48) * 70;
       r = r * sh * rim + spec; gg = gg * sh * rim + spec; b = b * sh * rim + spec;
       data[o] = r > 255 ? 255 : r; data[o + 1] = gg > 255 ? 255 : gg; data[o + 2] = b > 255 ? 255 : b;
       data[o + 3] = alpha >= 1 ? 255 : Math.round(alpha * 255);
