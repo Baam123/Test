@@ -158,26 +158,35 @@ export function renderBC() {
     const c = p.cid, b = bc.bets[c] || emptyBets(), d = bc.results && bc.results.deltas[c];
     const sum = b.map((v, i) => (v ? `<i>${SYMBOLS[i].icon}${v}</i>` : '')).join('');
     const me = c === G.cid;
-    return `<div data-c="${esc(c)}" class="pks bcp${me ? ' me' : ''}${p.online ? '' : ' off'}">
+    return `<div data-c="${esc(c)}" class="pks bcp${me ? ' me' : ''}${p.online ? '' : ' off'}${shown && d > 0 ? ' win' : ''}">
       <div class="xdh"><b>${p.bot ? '🤖 ' : ''}${esc(p.name)}${me ? ' (bạn)' : ''}</b>${bet && bc.ready[c] ? ' <span class="good">✓</span>' : ''}</div>
       <div class="chips">💰 <span data-n="s${esc(c)}">${bc.chips[c] == null ? 0 : bc.chips[c]}</span>${shown && d != null ? ` <b class="${d > 0 ? 'good' : d < 0 ? 'bad' : ''}">${d > 0 ? '+' : ''}${d}</b>` : ''}</div>
       ${sum ? `<small class="bcb">${sum}</small>` : ''}
     </div>`;
   }).join('');
-  const dice = bc.dice
-    ? bc.dice.map((s, i) => `<div class="bcdie" data-k="d${st.round}-${i}" data-fx="roll">${SYMBOLS[s].icon}</div>`).join('')
-    : '<div class="bcdie q">?</div><div class="bcdie q">?</div><div class="bcdie q">?</div>';
+  const reveal = bc.stage === 'show' || st.phase === 'ended';
+  const dice = reveal && bc.dice
+    ? bc.dice.map((s, i) => `<div class="bcdie" data-k="d${st.round}-${i}">${SYMBOLS[s].icon}</div>`).join('')
+    : '<div class="bcdie q">?</div>'.repeat(3);
+  const lkey = G.code + ':' + st.round;                      // bát úp: đậy lúc cược, lắc khi lắc, nhấc lên đúng một lần khi mở
+  const lift = bc.stage === 'show' && G.bcLift !== lkey;
+  if (bc.stage === 'show') G.bcLift = lkey;
+  const bowl = bc.stage === 'bet' ? '<div class="bcbowl"></div>' : bc.stage === 'roll' ? '<div class="bcbowl shake"></div>' : lift ? '<div class="bcbowl lift"></div>' : '';
+  const was = G.bcMine && G.bcMine.code === G.code && G.bcMine.round === st.round ? G.bcMine.b : null;   // cược vừa tăng thì ô nảy lên
+  G.bcMine = { code: G.code, round: st.round, b: mine.slice() };
+  let hi = 0;
   const cells = SYMBOLS.map((s, i) => {
-    const k = shown ? cnt[i] || 0 : 0;
-    return `<div class="bcc${mine[i] ? ' on' : ''}${shown && k ? ' hit' : ''}${shown && !k && mine[i] ? ' lose' : ''}" data-s="${i}">
+    const k = shown ? cnt[i] || 0 : 0, up = !!was && mine[i] > (was[i] || 0);
+    const stack = mine[i] ? '<span class="bcs">' + '<s></s>'.repeat(Math.min(5, Math.max(1, Math.ceil(mine[i] / UNITS[1])))) + '</span>' : '';
+    return `<div class="bcc${mine[i] ? ' on' : ''}${up ? ' add' : ''}${shown && k ? ' hit' : ''}${shown && !k && mine[i] ? ' lose' : ''}" data-s="${i}"${shown && k ? ` style="--hi:${hi++}"` : ''}>
       <span class="bci">${s.icon}</span><span class="bcn">${s.name}</span>
       ${table[i] ? `<span class="bct">cả bàn ${table[i]}</span>` : ''}
-      ${mine[i] ? `<b class="bca">${mine[i]}</b>${bet ? `<button class="bcm" data-s="${i}" aria-label="Bớt cược ${s.name}">−</button>` : ''}` : ''}
+      ${mine[i] ? `<b class="bca${up ? ' up' : ''}">${mine[i]}</b>${stack}${bet ? `<button class="bcm" data-s="${i}" aria-label="Bớt cược ${s.name}">−</button>` : ''}` : ''}
       ${shown && k ? `<span class="bck">×${k}</span>` : ''}
     </div>`;
   }).join('');
   box.innerHTML = `<div class="xdrow${st.players.length >= 3 ? ' g3' : ''}">${strip}</div>
-    <div class="felt bcfelt"><div class="bcdice">${dice}</div><div class="who">${esc(bc.note || '')}</div></div>
+    <div class="felt bcfelt"><div class="bcstage"><div class="bcdice">${dice}</div>${bowl}</div><div class="who">${esc(bc.note || '')}</div></div>
     <div class="bcgrid${bet ? '' : ' lock'}">${cells}</div>
     ${bc.chips[G.cid] != null ? `<div class="xdme"><div class="chips">Đang cược <b>${myTot}</b> · còn lại <b>${Math.max(0, myChips - (bet ? myTot : 0))}</b> chip</div></div>` : ''}`;
   fxDiff(box, 'bc', G.code + ':' + st.round);
@@ -237,7 +246,7 @@ export function bcOnState(st) {
   }
   G.lastPhase = st.phase;
 }
-export function bcResetLocal() { clearTimeout(G.bcTimer); G.bcPrev = null; G.bcFloat = null; }
+export function bcResetLocal() { clearTimeout(G.bcTimer); G.bcPrev = null; G.bcFloat = null; G.bcLift = null; G.bcMine = null; }
 
 registerGame({
   id: 'baucua', title: 'BẦU CUA', name: 'Bầu cua', icon: '🦀', cardTitle: 'Bầu cua', blurb: '1–6 người · máy làm cái, chip ảo giữ qua các ván',

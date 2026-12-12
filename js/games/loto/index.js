@@ -1,5 +1,6 @@
 /* Trò Lô tô: phía chủ phòng, giao diện, thao tác */
 import { Snd } from '../../core/audio.js';
+import { fxDiff } from '../../core/fx.js';
 import { broadcast, sendTo } from '../../core/host.js';
 import { onState, renderLobby, renderOver } from '../../core/room.js';
 import { saveMy } from '../../core/session.js';
@@ -66,9 +67,12 @@ export function myNumbers() {
 export function renderStage() {
   const st = G.st, host = G.role === 'host';
   const recent = st.called.slice(-8, -1).reverse();
+  const run = st.phase === 'playing' && st.auto && st.called.length < 90;       // tự hô: vòng đếm ngược tới lần hô kế
+  const gone = Math.max(0, Math.min(st.interval, (performance.now() - (G.callAt || 0)) / 1000));
+  const ring = run ? `<svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle class="rt" cx="40" cy="40" r="38"/><circle class="rp" cx="40" cy="40" r="38" style="--iv:${st.interval}s;--rd:-${gone.toFixed(2)}s"/></svg>` : '';
   $('#rStage').innerHTML = `
     <div class="strip">
-      <div class="ball" id="ball">${st.last == null ? '–' : st.last}</div>
+      <div class="ballwrap">${ring}<div class="ball" id="ball"><b>${st.last == null ? '–' : st.last}</b></div></div>
       <div class="sinfo">
         <div class="count">Đã hô <b>${st.called.length}</b>/90<button class="link" data-act="board">Bảng số ›</button></div>
         <div class="recent">${recent.map((n) => `<span class="mini">${n}</span>`).join('')}</div>
@@ -79,22 +83,35 @@ export function renderStage() {
          <button class="ghostbtn${st.auto ? ' on' : ''}" data-act="auto">Tự hô: ${st.auto ? 'BẬT' : 'TẮT'}</button>
          <button class="ghostbtn${G.prefs.autoMark ? ' on' : ''}" data-act="automark">Tự dò: ${G.prefs.autoMark ? 'BẬT' : 'TẮT'}</button></div>`
       : ''}`;
-  if (G.popNext) { G.popNext = false; const b = $('#ball'); b && b.classList.add('pop'); }
+  if (G.popNext) {
+    G.popNext = false;
+    const b = $('#ball'); b && b.classList.add('pop');
+    const m = $('#rStage .recent .mini'); m && m.classList.add('new');
+  }
 }
 export function renderTickets() {
   const mk = new Set(G.my.marked);
-  $('#rTickets').innerHTML = G.my.tickets.map((t, i) => {
-    const waits = new Set();
+  let ready = false;
+  const html = G.my.tickets.map((t, i) => {
+    const waits = new Set(), done = new Set();
     t.forEach((row, r) => {
       const nums = row.map((n, c) => ({ n, c })).filter((x) => x.n !== null);
       const un = nums.filter((x) => !mk.has(x.n));
       if (un.length === 1) waits.add(r + ',' + un[0].c);
+      if (nums.length === 5 && !un.length) { ready = true; nums.forEach((x) => done.add(r + ',' + x.c)); }
     });
-    const cells = t.map((row, r) => row.map((n, c) =>
-      n === null ? '<div class="cell empty"></div>'
-        : `<div class="cell${mk.has(n) ? ' mk' : ''}${waits.has(r + ',' + c) ? ' wait' : ''}" data-n="${n}">${n}</div>`).join('')).join('');
-    return `<div class="ticket"><div class="grid">${cells}</div></div>`;
+    const cells = t.map((row, r) => row.map((n, c) => {
+      if (n === null) return '<div class="cell empty"></div>';
+      const k = r + ',' + c, on = mk.has(n);
+      return `<div class="cell${on ? ' mk' : ''}${done.has(k) ? ' done' : ''}${waits.has(k) ? ' wait' : ''}" data-n="${n}"${on ? ` data-k="m${n}" data-fx="stamp"` : ''}>${n}</div>`;
+    }).join('')).join('');
+    return `<div class="ticket" data-k="t${i}" data-from="down"><div class="grid">${cells}</div></div>`;
   }).join('');
+  const box = $('#rTickets');
+  box.innerHTML = html;
+  fxDiff(box, 'loto', G.code + ':' + G.st.round);
+  G.kinhReady = ready;
+  const kb = $('#rKinhBar .kinh'); if (kb) kb.classList.toggle('ready', ready);
 }
 export function renderBoard() {
   const cs = new Set(G.st.called);
@@ -156,6 +173,8 @@ export function lotoOnState(st) {
     { const ball = st.last; setTimeout(() => Say.speak(ball), 700); }
   }
   if (justEnded) { vibrate([80, 60, 80]); confetti(); Snd.sfx(st.winner.cid === G.cid ? 'kinh' : 'other'); }
+  if (!sameRound || isNew || G.autoPrev !== st.auto) G.callAt = performance.now();
+  G.autoPrev = st.auto;
   G.seen = { round: st.round, n: st.called.length };
   G.lastPhase = st.phase;
 
@@ -193,9 +212,9 @@ export function renderGameLoto() { renderStage(); renderTickets(); renderBoard()
 /* Cả tờ vừa kinh: số đã hô đỏ lên, hàng thắng viền vàng */
 function winTicketHtml(w, called) {
   const cs = new Set(called);
-  const cells = w.ticket.map((row, r) => row.map((n) =>
+  const cells = w.ticket.map((row, r) => { let k = 0; return row.map((n) =>
     n === null ? '<div class="cell empty"></div>'
-      : `<div class="cell${cs.has(n) ? ' mk' : ''}${r === w.r ? ' win' : ''}">${n}</div>`).join('')).join('');
+      : `<div class="cell${cs.has(n) ? ' mk' : ''}${r === w.r ? ' win' : ''}"${r === w.r ? ` style="--i:${k++}"` : ''}>${n}</div>`).join(''); }).join('');
   return `<div class="ticket show"><div class="grid">${cells}</div></div>`;
 }
 export function renderOverLoto(el, host) {
@@ -243,6 +262,7 @@ export function lotoResetLocal() {
   G.deck = [];
   G.my = { round: 0, code: '', tickets: [], marked: [] }; saveMy();
   G.seen = { round: -1, n: 0 };
+  G.kinhReady = false; G.callAt = 0; G.autoPrev = false;
 }
 
 registerGame({
@@ -252,7 +272,7 @@ registerGame({
   quietActs: ['kinh', 'draw'],
   hostStart: hostStartLoto, onResume: lotoResume, onPlayerJoined: lotoOnJoined, resetLocal: lotoResetLocal, onState: lotoOnState,
   renderLobby: renderLobbyLoto, renderGame: renderGameLoto, renderOver: renderOverLoto,
-  renderBar(bar) { bar.innerHTML = '<button class="kinh" data-act="kinh">KINH!</button>'; },
+  renderBar(bar) { bar.innerHTML = `<button class="kinh${G.kinhReady ? ' ready' : ''}" data-act="kinh">KINH!</button>`; },
   hostMessage(cid, m) { if (m.t === 'kinh') { hostClaim(cid, { ti: m.ti, r: m.r }); return true; } return false; },
   onTap(e) {
     const cell = e.target.closest('.cell[data-n]');
