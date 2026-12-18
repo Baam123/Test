@@ -13,9 +13,29 @@ export function toast(msg, ms = 2600) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), ms);
 }
+/* Nút Back của điện thoại / trình duyệt: mọi màn ngoài trang chủ dùng chung MỘT mục lịch sử {s:'sub'}.
+   Vào màn con thì thêm mục đó, về trang chủ thì lùi lại một bước; Back thật sự của người dùng được onBackButton xử lý. */
+let backPending = false;
+const isSub = () => !!(history.state && history.state.s === 'sub');
+export const pushSub = () => { try { history.pushState({ s: 'sub' }, ''); } catch (e) {} };
 export function show(name) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === 's-' + name));
   window.scrollTo(0, 0);
+  try {
+    if (name === 'home') { if (isSub() && !backPending) { backPending = true; history.back(); } }
+    else if (!isSub()) pushSub();
+  } catch (e) {}
+}
+export function onBackButton(handler) {
+  try { if (isSub()) history.replaceState(null, ''); } catch (e) {}        // tải lại trang khi đang ở màn con: bắt đầu lại từ trang chủ
+  window.addEventListener('popstate', () => {
+    if (backPending) {                                                      // lần lùi do chính app gọi
+      backPending = false;
+      if (!isSub() && !document.querySelector('#s-home.active')) pushSub();   // trong lúc chờ đã sang màn con khác
+      return;
+    }
+    handler();
+  });
 }
 export function setBusy(msg) { $('#busyMsg').textContent = msg; $('#busy').hidden = false; }
 export function clearBusy() { $('#busy').hidden = true; }

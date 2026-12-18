@@ -76,6 +76,10 @@ export function hostOnData(conn, m) {
     if ((!p || !G.keys[cid]) && G.pin && String(m.pin || '') !== G.pin) { refuse(conn, 'badpin'); return; }
     if (!p && !game.joinMidGame && G.st.phase === 'playing') { refuse(conn, 'started'); return; }
     if (!p) {
+      if (G.st.players.length >= game.maxPlayers && G.st.phase !== 'playing') {   // phòng chờ/hết ván: máy nhường chỗ cho người thật
+        const bi = G.st.players.map((x) => !!x.bot).lastIndexOf(true);
+        if (bi >= 0) { const gone = G.st.players.splice(bi, 1)[0]; toast(gone.name + ' nhường chỗ cho người mới'); }
+      }
       if (G.st.players.length >= game.maxPlayers) {
         try { conn.send({ t: 'full' }); } catch (e) {}
         setTimeout(() => { try { conn.close(); } catch (e) {} }, 400);

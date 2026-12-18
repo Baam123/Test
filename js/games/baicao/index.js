@@ -7,20 +7,15 @@ import { broadcast, pname, sendTo } from '../../core/host.js';
 import { render } from '../../core/room.js';
 import { G } from '../../core/state.js';
 import { confetti, toast, vibrate } from '../../core/ui.js';
-import { $, LS, esc, shuffle } from '../../core/util.js';
+import { $, esc, shuffle } from '../../core/util.js';
 import { registerGame } from '../registry.js';
 import { HAND_SIZE, MAX_PLAYERS, RANKS, SUITS, handName, isTay3, newDeck, rankHands } from './rules.js';
 
 /* ---------- dữ liệu riêng của chủ phòng ----------
    Bài của mọi người nằm trong G.baData (không nằm trong G.st vì G.st được gửi cho cả phòng).
-   Trò tự lưu vào bộ nhớ máy để chủ phòng tải lại trang vẫn mở lại được ván đang chơi. */
-const SAVE_KEY = 'bc_ba';
+   Bài được lưu chung vào bản lưu phòng (saveHost trong session.js) để chủ phòng tải lại trang vẫn mở lại được ván đang chơi. */
 const data = () => G.baData || (G.baData = { hands: {} });
 const hands = () => data().hands;
-const persist = () => {
-  if (G.role !== 'host' || G.local || !G.st.ba || !Object.keys(hands()).length) return;
-  LS.set(SAVE_KEY, { code: G.code, round: G.st.round, hands: hands() });
-};
 
 /* ---------- chủ phòng ---------- */
 export function sendHandTo(cid) {
@@ -69,10 +64,6 @@ export function hostBASkip() {            // mở bài hộ những người đa
   const st = G.st, ba = st.ba;
   if (!ba || st.phase !== 'playing') return;
   ba.order.filter((c) => !ba.opened[c] && st.players.some((p) => p.cid === c && !p.online && !p.bot)).forEach((c) => hostBAOpen(c));
-}
-export function baOnResume() {
-  const s = LS.get(SAVE_KEY, null);
-  if (s && s.code === G.code && s.round === G.st.round && s.hands) G.baData = { hands: s.hands };
 }
 
 /* ---------- máy ---------- */
@@ -189,7 +180,6 @@ function send(m) {
 export function baOnState(st) {
   const ba = st.ba;
   if (st.phase === 'lobby' && G.role !== 'host') { G.baHand = []; G.baHandRound = null; }
-  persist();
   const cur = ba ? { round: st.round, phase: st.phase, n: Object.keys(ba.opened).length } : null, prev = G.baPrev;
   G.baPrev = cur;
   if (!ba || !cur) return;
@@ -216,7 +206,7 @@ export function baHostMessage(cid, m) {
   if (m.t === 'baopen') { hostBAOpen(cid); return true; }
   return false;
 }
-export function baResetLocal() { G.baData = { hands: {} }; G.baHand = []; G.baHandRound = null; G.baPrev = null; G.baFlip = null; LS.del(SAVE_KEY); }
+export function baResetLocal() { G.baData = { hands: {} }; G.baHand = []; G.baHandRound = null; G.baPrev = null; G.baFlip = null; }
 
 registerGame({
   id: 'baicao', title: 'BÀI CÀO', name: 'Bài cào', icon: '🎴', cardTitle: 'Bài cào', blurb: '2–6 người · cào 3 lá, điểm cao nhất thắng, 3 tây',
@@ -224,7 +214,7 @@ registerGame({
   maxPlayers: MAX_PLAYERS, joinMidGame: false, kickMidGame: false, panel: '#rBA',
   bots: true, botTurn: baBotTurn, botAct: (cid) => hostBAOpen(cid),
   quietActs: ['baopen', 'baflip'],
-  hostStart: hostStartBA, onPlayerJoined: sendHandTo, onResume: baOnResume, resetLocal: baResetLocal, onState: baOnState,
+  hostStart: hostStartBA, onPlayerJoined: sendHandTo, resetLocal: baResetLocal, onState: baOnState,
   renderLobby: renderLobbyBA, renderGame: () => renderBA(), renderOver: renderOverBA, renderBar: (bar) => renderBABar(bar),
   hostMessage: baHostMessage, guestMessage: baGuestMessage,
   onTap(e) {

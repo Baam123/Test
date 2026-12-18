@@ -119,7 +119,7 @@ export function renderLobbyTL(st, host) {
     <details class="card how"><summary>Luật Tiến lên miền Nam (chạm để xem)</summary><ol>
         <li>Mỗi người 13 lá. Thứ tự: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; 2. Chất: ♠ &lt; ♣ &lt; ♦ &lt; ♥.</li>
         <li>Đánh lẻ, đôi, ba, tứ quý, <b>sảnh</b> (từ 3 lá liên tiếp, không có 2) hoặc <b>đôi thông</b> (từ 3 đôi liên tiếp). Phải đánh đúng loại, đúng số lá và lớn hơn.</li>
-        <li><b>Chặt:</b> heo lẻ bị chặt bằng 3 đôi thông, tứ quý hoặc 4 đôi thông. Đôi heo bị chặt bằng tứ quý hoặc 4 đôi thông. Tứ quý bị chặt bằng 4 đôi thông.</li>
+        <li><b>Chặt:</b> heo lẻ bị chặt bằng 3 đôi thông, tứ quý hoặc 4 đôi thông. Đôi heo bị chặt bằng tứ quý hoặc 4 đôi thông. Tứ quý bị chặt bằng 4 đôi thông. 3 đôi thông bị chặt bằng tứ quý hoặc 4 đôi thông.</li>
         <li>Bỏ lượt là bỏ luôn cả vòng đó. Mọi người bỏ hết thì người đánh cuối được mở bài mới.</li>
         <li>Hết bài trước là thắng. <b>Tới trắng</b>: tứ quý heo, sảnh rồng (3 tới A) hoặc sáu đôi.</li>
       </ol></details>
@@ -157,8 +157,20 @@ export function renderTL() {
     <div class="felt">${felt}${tl.note ? `<div class="note">${esc(tl.note)}</div>` : ''}</div>${rev}
     <div id="tlHand" class="hand">${hand.map((i) => cardHtml(i, sel.has(i) ? 'sel' : '', 'h')).join('')}</div>
     ${hand.length ? '<p class="hint center" style="margin:2px 0">Chạm vào lá bài để chọn, rồi bấm ĐÁNH</p>' : ''}`;
+  fitHand();
   fxDiff(box, 'tl', G.code + ':' + st.round);
 }
+/* Xếp chồng bài trên tay vừa bề ngang màn hình để lá cuối không bị cắt (mặc định chồng 22px, chật thì chồng thêm) */
+function fitHand() {
+  const el = $('#tlHand'); if (!el) return;
+  const cs = el.children, n = cs.length;
+  if (n < 2) { el.style.removeProperty('--ov'); return; }
+  const w = cs[0].offsetWidth, avail = el.clientWidth - 24;
+  if (!w || avail <= 0) return;
+  const step = Math.max(12, Math.min(w - 22, (avail - w) / (n - 1)));
+  el.style.setProperty('--ov', Math.floor(step - w) + 'px');
+}
+window.addEventListener('resize', () => { if (G.st && G.st.game === 'tienlen') fitHand(); });
 export function tlCanPlay() {
   const st = G.st, tl = st.tl;
   if (st.phase !== 'playing' || !tl || tl.turn !== G.cid || !G.tlSel.length) return false;

@@ -24,7 +24,7 @@ import { ensureName, fresh, leaveRoom, newSession, refreshResume, resetNet, shar
 import { applyTheme, saveSet, syncSettings } from './core/settings.js';
 import { Say } from './core/speech.js';
 import { G } from './core/state.js';
-import { keepAwake, show, toast } from './core/ui.js';
+import { keepAwake, onBackButton, pushSub, show, toast } from './core/ui.js';
 import { $, LS, esc, randomCode } from './core/util.js';
 import { GAMES, gameOf } from './games/registry.js';
 
@@ -49,6 +49,15 @@ function renderHome() {
   if (home) { home.classList.add('intro'); setTimeout(() => home.classList.remove('intro'), 1500); }
 }
 renderHome();
+const askLeave = () => confirm(G.role === 'host' ? 'Đóng phòng? Mọi người sẽ bị thoát.' : 'Rời phòng?');
+onBackButton(() => {                                   // nút Back: đóng hộp thoại → hủy kết nối → hỏi rời phòng → về trang chủ
+  if (!$('#rSettings').hidden) { $('#rSettings').hidden = true; pushSub(); return; }
+  if (!$('#rSheet').hidden) { $('#rSheet').hidden = true; pushSub(); return; }
+  if (!$('#busy').hidden) { leaveRoom(true); show('loto'); return; }
+  const active = document.querySelector('.screen.active');
+  if (active && active.id === 's-room' && G.role) { if (askLeave()) leaveRoom(); else pushSub(); return; }
+  if (active && active.id !== 's-home') show('home');
+});
 document.addEventListener('click', (e) => {
   if (e.target.id === 'rSheet') { $('#rSheet').hidden = true; return; }
   if (e.target.id === 'rSettings') { $('#rSettings').hidden = true; return; }
@@ -76,7 +85,7 @@ document.addEventListener('click', (e) => {
     case 'resumeHost': {
       if (!ensureName()) break;
       const s = fresh(LS.get('bc_host', null)); if (!s) { refreshResume(); break; }
-      resetNet(); G.pin = s.pin || ''; G.keys = s.keys || {}; G.tlHands = s.hands || {}; G.xdData = s.xd || { hands: {}, deck: [] }; G.pkData = s.pk || { hole: {}, deck: [] }; G.st = s.st; G.seen = { round: s.st.round, n: s.st.called.length }; hostCreate(s.code, true, 0); break;
+      resetNet(); G.pin = s.pin || ''; G.keys = s.keys || {}; G.tlHands = s.hands || {}; G.xdData = s.xd || { hands: {}, deck: [] }; G.pkData = s.pk || { hole: {}, deck: [] }; G.baData = s.ba || { hands: {} }; G.st = s.st; G.seen = { round: s.st.round, n: s.st.called.length }; hostCreate(s.code, true, 0); break;
     }
     case 'resumeGuest': {
       if (!ensureName()) break;
@@ -84,7 +93,7 @@ document.addEventListener('click', (e) => {
       resetNet(); G.pin = s.pin || ''; guestConnect(s.code); break;
     }
     case 'cancelbusy': leaveRoom(true); show('loto'); break;
-    case 'leave': if (confirm(G.role === 'host' ? 'Đóng phòng? Mọi người sẽ bị thoát.' : 'Rời phòng?')) leaveRoom(); break;
+    case 'leave': if (askLeave()) leaveRoom(); break;
     case 'share': shareRoom(); break;
     case 'start': case 'again': if (G.role === 'host') startRound(); break;
     case 'tolobby': if (G.role === 'host') { G.st.phase = 'lobby'; G.st.auto = false; broadcast(); } break;

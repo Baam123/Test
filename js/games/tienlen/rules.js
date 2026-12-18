@@ -36,6 +36,7 @@ export function beats(p, c) {
   if (p.type === 'single' && heo) return (c.type === 'dt' && c.len >= 3) || c.type === 'quad';
   if (p.type === 'pair' && heo) return c.type === 'quad' || (c.type === 'dt' && c.len >= 4);
   if (p.type === 'quad') return c.type === 'dt' && c.len >= 4;
+  if (p.type === 'dt' && p.len === 3) return c.type === 'quad' || (c.type === 'dt' && c.len >= 4);   // tứ quý và 4 đôi thông chặt được 3 đôi thông
   return false;
 }
 export function comboName(c) {
