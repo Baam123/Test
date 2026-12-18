@@ -1,0 +1,69 @@
+/* ---------- giao diện ----------
+   VIP là mặc định nằm ở :root (base.css). Ba giao diện còn lại chỉ đổi màu, cùng một bộ hình khối phẳng. */
+html[data-theme="neon"]{
+  --bg:#070916; --panel:#0e1226; --line:#1d2850;
+  --gold:#33e1ff; --gold2:#1a8fb0; --red:#ff3d9a; --red2:#b3156a;
+  --ink:#d8f6ff; --txt:#e6f6ff; --mute:#7f93a8; --soft:#bcd3e6;
+  --body-bg:#070916;
+  --surface:#0e1226; --surface2:#141a35;
+  --card-bg:#0e1226; --game-bg:#0e1226; --modal-bg:#111731;
+  --btn-bg:#33e1ff; --btn-txt:#03212b;
+  --btn-red-bg:#ff3d9a; --btn-red-txt:#fff;
+  --ball-bg:#33e1ff; --ball-txt:#06142a;
+  --ticket-bg:#0e1638; --ticket-line:#33e1ff; --ticket-head:#33e1ff;
+  --cell-bg:#0a1330; --cell-line:#1f3a66;
+  --cell-empty:#10204a; --cell-empty-line:#16305a;
+  --mini-bg:#141a35; --bc-bg:#141a35; --bc-txt:#4d5d80;
+  --fade:#070916; --overlay:#02030acc; --banner-bg:#b3156a;
+  --felt:#11224f; --felt-line:#2a5a9a;
+  --ico-bg:#141a35; --ico-line:#1d2850;
+  --ring:#33e1ff30;
+  --card-back:#1b2a73; --card-back-line:#33e1ff;
+  --sq-l:#aebfdc; --sq-d:#4a6396;
+  --bi-wood:#12183f; --bi-band:#0a5560; --bi-cloth:#0f7a86; --bi-pocket:#050714;
+}
+html[data-theme="giay"]{
+  --bg:#f6efe0; --panel:#fffaf0; --line:#e3d6b6;
+  --gold:#9a5b00; --gold2:#c9923a; --red:#c1272d; --red2:#8c1a20;
+  --ink:#2b2112; --txt:#2b2112; --mute:#7a6a4f; --soft:#5a4a30;
+  --body-bg:#f6efe0;
+  --surface:#fffaf0; --surface2:#fffdf7;
+  --card-bg:#fffaf0; --game-bg:#fffaf0; --modal-bg:#fffdf7;
+  --btn-bg:#eaa93a; --btn-txt:#2b1700;
+  --btn-red-bg:#c1272d; --btn-red-txt:#fff;
+  --ball-bg:#eaa93a; --ball-txt:#3a1c00;
+  --ticket-bg:#fffef9; --ticket-line:#b06a00; --ticket-head:#8c1a20;
+  --cell-bg:#fff; --cell-line:#dccb9b;
+  --cell-empty:#f4e9c8; --cell-empty-line:#e9dcb4;
+  --mini-bg:#fff3d2; --bc-bg:#efe3c6; --bc-txt:#a99a78;
+  --fade:#f6efe0; --overlay:#000a; --banner-bg:#c1272d;
+  --felt:#23805f; --felt-line:#1b6a4f;
+  --ico-bg:#f4e9c8; --ico-line:#e3d6b6;
+  --shadow:#0002; --shadow2:#0003;
+  --ring:#9a5b0030;
+  --card-back:#b3402e; --card-back-line:#f6d58a;
+  --sq-l:#f6e9c9; --sq-d:#c99a5b;
+  --bi-wood:#a9753f; --bi-band:#1d7452; --bi-cloth:#2f9b6e; --bi-pocket:#1c140c;
+}
+html[data-theme="dem"]{
+  --bg:#0d1117; --panel:#151a22; --line:#232b38;
+  --gold:#8ab4ff; --gold2:#4f79c9; --red:#ef5350; --red2:#a62b29;
+  --ink:#1c2740; --txt:#e8edf5; --mute:#8793a6; --soft:#b5c0d0;
+  --body-bg:#0d1117;
+  --surface:#151a22; --surface2:#1b212c;
+  --card-bg:#151a22; --game-bg:#151a22; --modal-bg:#181e28;
+  --btn-bg:#8ab4ff; --btn-txt:#0b1830;
+  --btn-red-bg:#ef5350; --btn-red-txt:#fff;
+  --ball-bg:#cfe0ff; --ball-txt:#0b1830;
+  --ticket-bg:#f3f6fb; --ticket-line:#8ab4ff; --ticket-head:#3a5fb0;
+  --cell-bg:#fff; --cell-line:#cdd6e6;
+  --cell-empty:#e3eaf6; --cell-empty-line:#dbe3f0;
+  --mini-bg:#1b212c; --bc-bg:#1b212c; --bc-txt:#566176;
+  --fade:#0d1117; --overlay:#000000cc; --banner-bg:#a62b29;
+  --felt:#1a5444; --felt-line:#2f7a66;
+  --ico-bg:#1b212c; --ico-line:#232b38;
+  --ring:#8ab4ff30;
+  --card-back:#2c4a86; --card-back-line:#a9c8ff;
+  --sq-l:#d8e0ec; --sq-d:#5b7396;
+  --bi-wood:#2a3345; --bi-band:#14473a; --bi-cloth:#1f6e57; --bi-pocket:#07090d;
+}
