@@ -19,9 +19,14 @@ export function hostCreate(code, resume, attempt) {
   try { peer = new Peer(ID_PREFIX + code); } catch (e) { clearBusy(); toast('Không khởi tạo được kết nối'); G.role = null; return; }
   G.peer = peer;
   const alive = () => G.peer === peer && !G.leaving;
+  let opened = false;
 
   peer.on('open', () => {
     if (!alive()) return;
+    /* 'open' còn bắn lại mỗi khi peer.reconnect() nối lại máy chủ tín hiệu sau lúc rớt mạng:
+       lần đó chỉ cần giữ nguyên phòng, tuyệt đối không dựng lại ván mới. */
+    if (opened) return;
+    opened = true;
     if (!resume) {
       G.st = freshState();
       G.st.locked = !!G.pin;

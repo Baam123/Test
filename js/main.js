@@ -5,13 +5,17 @@ import './games/baucua/index.js';
 import './games/oanquan/index.js';
 import './games/cochat/index.js';
 import './games/caro/index.js';
+import './games/othello/index.js';
 import './games/cotuong/index.js';
-import './games/cangua/index.js';
 import './games/covua/index.js';
+import './games/cangua/index.js';
 import './games/bida/index.js';
+import './games/bantau/index.js';
 import './games/tienlen/index.js';
 import './games/xidach/index.js';
 import './games/baicao/index.js';
+import './games/binh/index.js';
+import './games/domino/index.js';
 import './games/poker/index.js';
 import { Snd } from './core/audio.js';
 import { hostLocal, isBot } from './core/bots.js';
@@ -19,7 +23,7 @@ import { guestConnect } from './core/guest.js';
 import { broadcast, hostCreate, hostKick, pressReact, startRound } from './core/host.js';
 import { gameIcon } from './core/icons.js';
 import { initInstall, promptInstall } from './core/install.js';
-import { renderActionBar, renderOver, setGame } from './core/room.js';
+import { renderActionBar, renderOver, setGame, togglePlayers } from './core/room.js';
 import { ensureName, fresh, leaveRoom, newSession, refreshResume, resetNet, shareRoom } from './core/session.js';
 import { applyTheme, saveSet, syncSettings } from './core/settings.js';
 import { Say } from './core/speech.js';
@@ -32,7 +36,7 @@ import { GAMES, gameOf } from './games/registry.js';
 
 const quiet = (act) => act === 'react' || Object.values(GAMES).some((g) => (g.quietActs || []).includes(act));
 /* Logo mỗi trò: mặc định là logo vẽ sẵn (core/icons.js). Nếu trong thư mục logo/ có file ảnh tên <mã trò>.png
-   (loto, baucua, oanquan, cochat, caro, cotuong, cangua, covua, bida, tienlen, xidach, poker) thì tự dùng ảnh đó thay cho logo vẽ sẵn. */
+   (loto, baucua, oanquan, cochat, caro, othello, cotuong, cangua, covua, bida, tienlen, xidach, baicao, poker, bantau) thì tự dùng ảnh đó thay cho logo vẽ sẵn. */
 function renderHome() {
   $('#gameList').innerHTML = Object.values(GAMES).map((g, i) =>
     `<article class="game" style="--i:${i}"><div class="ico${gameIcon(g.id) ? ' gi' : ''}" data-ico="${g.id}">${gameIcon(g.id) || g.icon}</div><div class="grow"><h3>${esc(g.cardTitle)}</h3><p>${esc(g.blurb)}</p></div><button class="btn" data-act="${g.id}">CHƠI</button></article>`).join('');
@@ -85,7 +89,7 @@ document.addEventListener('click', (e) => {
     case 'resumeHost': {
       if (!ensureName()) break;
       const s = fresh(LS.get('bc_host', null)); if (!s) { refreshResume(); break; }
-      resetNet(); G.pin = s.pin || ''; G.keys = s.keys || {}; G.tlHands = s.hands || {}; G.xdData = s.xd || { hands: {}, deck: [] }; G.pkData = s.pk || { hole: {}, deck: [] }; G.baData = s.ba || { hands: {} }; G.st = s.st; G.seen = { round: s.st.round, n: s.st.called.length }; hostCreate(s.code, true, 0); break;
+      resetNet(); G.pin = s.pin || ''; G.keys = s.keys || {}; G.tlHands = s.hands || {}; G.xdData = s.xd || { hands: {}, deck: [] }; G.pkData = s.pk || { hole: {}, deck: [] }; G.baData = s.ba || { hands: {} }; G.btData = s.bt || { ships: {} }; G.st = s.st; G.seen = { round: s.st.round, n: s.st.called.length }; hostCreate(s.code, true, 0); break;
     }
     case 'resumeGuest': {
       if (!ensureName()) break;
@@ -103,6 +107,7 @@ document.addEventListener('click', (e) => {
     case 'track': G.set.track = v; saveSet(); Snd.unlock(); Snd.musicSync(); syncSettings(); break;
     case 'kick': if (G.role === 'host' && (isBot(b.dataset.cid) || confirm('Mời người này ra khỏi phòng?'))) hostKick(b.dataset.cid); break;
     case 'react': pressReact(b.dataset.e); break;
+    case 'plist': togglePlayers(); break;
     case 'install':
       promptInstall();
       break;

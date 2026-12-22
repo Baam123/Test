@@ -11,7 +11,6 @@ export const LS = {
 };
 export const ID_PREFIX = 'banchoi-loto-';
 export const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export const MAX_PLAYERS = 6;
 export const SESSION_TTL = 8 * 3600 * 1000;
 
 export function shuffle(a) {

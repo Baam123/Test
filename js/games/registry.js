@@ -29,6 +29,7 @@
      botTurn?(st)  => cid | null        máy nào đang tới lượt (null nếu không phải máy)
      botAct?(cid)                       cho máy đó đánh một nước (dùng đúng hàm của người chơi thật)
      botDelay?(st) => ms                chờ thêm bao lâu trước khi máy đi (vd. cho hoạt ảnh chạy xong)
+     soloBots?     1                    số máy tự thêm khi bấm "Chơi với máy" (mặc định 3, tối đa maxPlayers - 1)
      resetLocal?()                      xoá dữ liệu riêng của trò khi rời/tạo phiên mới
 */
 export const GAMES = {};

@@ -8,8 +8,8 @@ import { saveMy } from '../../core/session.js';
 import { Say } from '../../core/speech.js';
 import { G } from '../../core/state.js';
 import { confetti, toast, vibrate } from '../../core/ui.js';
-import { $, LS, MAX_PLAYERS, esc, shuffle } from '../../core/util.js';
-import { doneAt, findClaim, genTickets } from './rules.js';
+import { $, LS, esc, shuffle } from '../../core/util.js';
+import { MAX_PLAYERS, doneAt, findClaim, genTickets } from './rules.js';
 import { registerGame } from '../registry.js';
 
 export function hostDraw() {
@@ -245,7 +245,7 @@ export function renderOverLoto(el, host) {
     ${w ? `<div class="big">🎉</div><h2>${esc(w.name)} KINH!</h2>
            ${w.ticket ? winTicketHtml(w, st.called) : `<div class="winrow">${w.row.map((n) => `<span class="mini gold">${n}</span>`).join('')}</div>`}`
         : '<div class="big">🎲</div><h2>Hết số rồi!</h2><p class="hint">Đã hô đủ 90 số mà chưa ai kinh.</p>'}
-    <div class="scores">${scores}</div>
+    <div class="scores${st.players.length > 8 ? ' many' : ''}">${scores}</div>
     ${host
       ? '<button class="btn big" data-act="again">VÁN MỚI</button><button class="ghostbtn" data-act="tolobby">Chỉnh cài đặt</button>'
       : '<p class="hint">Chờ chủ phòng mở ván mới…</p>'}
@@ -286,7 +286,7 @@ export function lotoResetLocal() {
 }
 
 registerGame({
-  id: 'loto', title: 'LÔ TÔ', name: 'Lô tô', icon: '🎱', cardTitle: 'Lô tô', blurb: '2–6 người · hô số, dò số, KINH!',
+  id: 'loto', title: 'LÔ TÔ', name: 'Lô tô', icon: '🎱', cardTitle: 'Lô tô', blurb: `2–${MAX_PLAYERS} người · hô số, dò số, KINH!`,
   createHint: 'Bạn làm chủ phòng: điện thoại của bạn sẽ hô số. Gửi mã phòng cho người chơi cùng.',
   maxPlayers: MAX_PLAYERS, joinMidGame: true, kickMidGame: true, panel: '#rGame',
   bots: true, botTurn: lotoBotTurn, botAct: lotoBotAct, botDelay: lotoBotDelay,

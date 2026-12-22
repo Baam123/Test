@@ -331,6 +331,19 @@ export function makeEngine(ctx, dest) {
     daubOff(t) {         // bỏ dò: "tách" nhẹ hơn
       tone({ f: 800, to: 560, t, dur: 0.04, vol: 0.1, a: 0.001 });
     },
+
+    /* ---- Bắn tàu ---- */
+    boom(t) {            // trúng tàu: đại bác nổ, tiếng ầm trầm rồi vỡ vụn
+      tone({ f: 120, to: 38, t, dur: 0.55, vol: 0.45, a: 0.002 });
+      noise({ t, dur: 0.5, vol: 0.28, type: 'lowpass', f: 1800, to: 200, q: 0.7, a: 0.002 });
+      noise({ t: t + 0.04, dur: 0.22, vol: 0.12, type: 'highpass', f: 2200, q: 0.7, a: 0.002 });
+      tone({ f: 70, to: 40, t: t + 0.05, dur: 0.6, type: 'sawtooth', vol: 0.12, lp: 500 });
+    },
+    splash(t) {          // trượt: đạn rơi xuống nước, "bùm" nhẹ rồi nước sủi tung tóe
+      tone({ f: 260, to: 90, t, dur: 0.18, vol: 0.18, a: 0.002 });
+      noise({ t, dur: 0.38, vol: 0.2, type: 'bandpass', f: 900, to: 2600, q: 0.9, a: 0.01 });
+      for (let i = 0; i < 4; i++) pebble(t + 0.12 + i * 0.05 + rnd(0, 0.02), 0.5, 2400);
+    },
   };
   function duck(t, dur) {
     const base = curve(musVol) * 0.8, g = musMaster.gain;

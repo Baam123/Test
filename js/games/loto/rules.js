@@ -1,6 +1,9 @@
 /* Luật Lô tô (hàm thuần, dễ kiểm thử) */
 import { shuffle } from '../../core/util.js';
 
+/* Số người tối đa trong một phòng Lô tô (tính cả chủ phòng và máy) */
+export const MAX_PLAYERS = 30;
+
 /* =====================================================================
    Luật Lô tô (hàm thuần, dễ kiểm thử)
    Mỗi tờ: 3 hàng x 9 cột, mỗi hàng đúng 5 số, mỗi cột có 1–3 số.

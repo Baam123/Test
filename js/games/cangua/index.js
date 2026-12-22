@@ -1,5 +1,5 @@
-/* Trò Cá ngựa (4 màu): chủ phòng giữ luật và tung xúc xắc; ngựa chạy từng ô trên bàn.
-   Thiếu người thì máy ngồi vào cho đủ 4 màu. Luật chi tiết nằm ở rules.js. */
+/* Trò Cá ngựa (2–4 người, mỗi người một màu): chủ phòng giữ luật và tung xúc xắc; ngựa chạy từng ô trên bàn.
+   Không tự thêm máy: ghế nào không có ai thì để trống (ld.seats[s] = null), lượt đi bỏ qua ghế đó. Luật chi tiết nằm ở rules.js. */
 import { Snd } from '../../core/audio.js';
 import { botCardHtml, hostAddBot, hostRemoveBot, hostSetBotLevel } from '../../core/bots.js';
 import { animOn, fxDiff, fxFloat } from '../../core/fx.js';
@@ -20,20 +20,21 @@ const SEAT = [
   { n: 'Xanh lá', c: '#2fb36d', l: '#b7efd0', d: '#12683c' },
 ];
 const LD_V = 2;                       // đời bàn: 2 = vòng 56 ô + luật chặn (ván lưu từ bản 52 ô không dùng lại được)
-const PREF = [0, 2, 1, 3];            // người thật ngồi ghế nào trước: 2 người thì ngồi đối diện nhau
+const PREF = [0, 2, 1, 3];            // ngồi ghế nào trước (người thật rồi tới máy): 2 người thì ngồi đối diện nhau
+const activeOf = (ld) => ld.seats.map(Boolean);   // ghế nào có người ngồi
 
 /* ---------- chủ phòng ---------- */
 export function hostStartLD() {
   const st = G.st;
   if (st.players.some((p) => !p.online && !p.bot)) { toast('Có người đang mất kết nối. Chờ họ vào lại hoặc mời họ ra.'); return; }
-  while (st.players.length < 4) { const n = st.players.length; hostAddBot(); if (st.players.length === n) break; }
-  if (st.players.length !== 4) { toast('Không đủ 4 chỗ ngồi'); return; }
+  if (st.players.length < 2) { toast('Cần ít nhất 2 người (hoặc bấm + để thêm máy)'); return; }
+  if (st.players.length > 4) { toast('Tối đa 4 người'); return; }
   const seats = [null, null, null, null];
-  st.players.filter((p) => !p.bot).forEach((p, i) => { seats[PREF[i]] = p.cid; });
-  st.players.filter((p) => p.bot).forEach((p) => { seats[seats.indexOf(null)] = p.cid; });
+  [...st.players.filter((p) => !p.bot), ...st.players.filter((p) => p.bot)].forEach((p, i) => { seats[PREF[i]] = p.cid; });
+  const act = seats.map((c, s) => (c ? s : -1)).filter((s) => s >= 0);
   clearTimeout(G.ldTimer); G.ldBusy = 0;
   st.round++; st.phase = 'playing'; st.winner = null; G.dismissed = 0;
-  const turn = (st.round - 1) % 4;
+  const turn = act[(st.round - 1) % act.length];
   st.ld = { v: LD_V, seats, pos: newGame(), turn, stage: 'roll', dice: null, rolls: 0, special: false, moves: 0, last: null, anim: null, over: false, winSeat: null, winner: null, note: 'Ván mới! ' + pname(seats[turn]) + ' tung trước' };
   broadcast();
 }
@@ -80,10 +81,14 @@ function ldApply(seat, mv) {
   }
   ldEndRoll();
 }
+function nextSeat(ld) {                                 // ghế kế tiếp có người (bỏ qua ghế trống)
+  for (let i = 1; i <= 4; i++) { const s = (ld.turn + i) % 4; if (ld.seats[s]) return s; }
+  return ld.turn;
+}
 function ldEndRoll() {
   const ld = G.st.ld;
   if (ld.special) ld.note += ' · được tung tiếp!';
-  else ld.turn = (ld.turn + 1) % 4;
+  else ld.turn = nextSeat(ld);
   ld.stage = 'roll';
   broadcast();
 }
@@ -121,7 +126,7 @@ export function hostLDSkip() {                           // đi hộ người đ
   const cid = ld.seats[ld.turn], p = st.players.find((x) => x.cid === cid);
   if (!p || p.online) return;
   if (ld.stage === 'roll') hostLDRoll(cid, true);
-  else if (ld.stage === 'move') { const m = chooseMove(ld.pos, ld.turn, ld.dice, 'easy'); if (m) hostLDMove(cid, m.h, true); }
+  else if (ld.stage === 'move') { const m = chooseMove(ld.pos, ld.turn, ld.dice, 'easy', Math.random, activeOf(ld)); if (m) hostLDMove(cid, m.h, true); }
 }
 
 /* ---------- máy ---------- */
@@ -137,7 +142,7 @@ export function ldBotAct(cid) {
   if (ld.stage === 'roll') { hostLDRoll(cid, true); return; }
   if (ld.stage !== 'move') return;
   let m = null;
-  try { m = chooseMove(ld.pos, ld.turn, ld.dice, st.botLevel || 'normal'); } catch (e) { m = null; }
+  try { m = chooseMove(ld.pos, ld.turn, ld.dice, st.botLevel || 'normal', Math.random, activeOf(ld)); } catch (e) { m = null; }
   if (!m) m = legalMoves(ld.pos, ld.turn, ld.dice)[0];
   if (m) hostLDMove(cid, m.h, true);
 }
@@ -210,28 +215,31 @@ const slotXY = (s, h, m) => rot(12 + (h < 2 ? -1.35 : 1.35), 12 + (h % 2 ? 1.35 
 const pc = (v) => (v / 15 * 100).toFixed(3) + '%';
 function posXY(s, p, h, m) { const c = cellOf(s, p); return c ? cellXY(c[0], c[1], m) : slotXY(s, h, m); }
 
-function boardSvg(m) {
+function boardSvg(m, act) {
   const o = [];
-  for (let s = 0; s < 4; s++) {                                              // chuồng: khung vuông 6×6 ở góc
+  for (let s = 0; s < 4; s++) {                                              // chuồng: khung vuông 6×6 ở góc (ghế trống thì mờ, không có chỗ đứng)
     const a = rot(9, 9, m - s), b = rot(15, 15, m - s), i = rot(10, 10, m - s), j = rot(14, 14, m - s);
+    if (!act[s]) { o.push(`<rect x="${Math.min(a[1], b[1])}" y="${Math.min(a[0], b[0])}" width="6" height="6" rx=".7" fill="#8b949e" opacity=".2"/>`); continue; }
     o.push(`<rect x="${Math.min(a[1], b[1])}" y="${Math.min(a[0], b[0])}" width="6" height="6" rx=".7" fill="${SEAT[s].c}"/>`);
     o.push(`<rect x="${Math.min(i[1], j[1])}" y="${Math.min(i[0], j[0])}" width="4" height="4" rx=".6" fill="#fff" opacity=".28"/>`);
     for (let h = 0; h < 4; h++) { const [y, x] = slotXY(s, h, m); o.push(`<circle cx="${x}" cy="${y}" r=".66" fill="#0003" stroke="#fff8" stroke-width=".07"/>`); }
   }
   RING.forEach(([r, c], i) => {
-    const [y, x] = cellXY(r, c, m), start = i % PER_SEAT === 0;
+    const [y, x] = cellXY(r, c, m), start = i % PER_SEAT === 0 && act[i / PER_SEAT];
     o.push(`<rect x="${(x - 0.46).toFixed(2)}" y="${(y - 0.46).toFixed(2)}" width=".92" height=".92" rx=".16" fill="${start ? SEAT[i / PER_SEAT].c : '#f4ecd6'}"${start ? ' stroke="#fff" stroke-width=".1"' : ''}/>`);
     if (start) o.push(`<text x="${x}" y="${(y + 0.2).toFixed(2)}" text-anchor="middle" font-size=".62" fill="#fff" font-weight="800">★</text>`);
   });
   for (let s = 0; s < 4; s++) {
     for (let j = 1; j <= 6; j++) {
       const [r, c] = laneCell(s, j), [y, x] = cellXY(r, c, m);
+      if (!act[s]) { o.push(`<rect x="${(x - 0.46).toFixed(2)}" y="${(y - 0.46).toFixed(2)}" width=".92" height=".92" rx=".16" fill="#fff" opacity=".14"/>`); continue; }
       o.push(`<rect x="${(x - 0.46).toFixed(2)}" y="${(y - 0.46).toFixed(2)}" width=".92" height=".92" rx=".16" fill="${SEAT[s].l}"/>`);
       o.push(`<text x="${x}" y="${(y + 0.21).toFixed(2)}" text-anchor="middle" font-size=".64" fill="${SEAT[s].d}" font-weight="800">${j}</text>`);
     }
   }
   o.push('<rect x="7.04" y="7.04" width=".92" height=".92" rx=".16" fill="#00000066"/>');      // ô chính giữa: trang trí, 4 tam giác nhỏ hướng về đường đích của từng màu
   for (let s = 0; s < 4; s++) {
+    if (!act[s]) continue;
     const pts = [[7.9, 7.1], [7.9, 7.9], [7.5, 7.5]].map(([y, x]) => rot(y, x, m - s)).map(([y, x]) => x.toFixed(2) + ',' + y.toFixed(2)).join(' ');
     o.push(`<polygon points="${pts}" fill="${SEAT[s].c}"/>`);
   }
@@ -245,7 +253,7 @@ function skeleton(ld, me) {
   let pcs = '';
   for (let s = 0; s < 4; s++) for (let h = 0; h < 4; h++) pcs += `<div class="ldp s${s}" id="ldp${s}-${h}" data-s="${s}" data-h="${h}">♞&#xFE0E;</div>`;
   return `<div class="ldstrips" id="ldStrips"></div>
-    <div class="ldb" id="ldBoard">${boardSvg(me)}<div id="ldGhosts"></div>${pcs}</div>
+    <div class="ldb" id="ldBoard">${boardSvg(me, activeOf(ld))}<div id="ldGhosts"></div>${pcs}</div>
     <div class="felt ldfelt" id="ldDice"></div>`;
 }
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
@@ -274,9 +282,11 @@ export function renderLD() {
   const blk = new Set(myMove ? moves.blocked : []);                          // ngựa của mình đang bị ngựa đối thủ chặn đường với lần tung này
   const can = new Set();
   moves.forEach((m) => { if (m.kind === 'exit') ld.pos[me].forEach((p, h) => { if (p < 0) can.add(h); }); else can.add(m.h); });
-  const pos = viewPos(ld);
+  const pos = viewPos(ld), act = activeOf(ld);
   for (let s = 0; s < 4; s++) for (let h = 0; h < 4; h++) {
     const el = $('#ldp' + s + '-' + h); if (!el) continue;
+    el.style.display = act[s] ? '' : 'none';                                 // ghế trống: không có ngựa
+    if (!act[s]) continue;
     const [y, x] = posXY(s, pos[s][h], h, me);
     el.style.left = pc(x); el.style.top = pc(y);
     el.classList.toggle('base', pos[s][h] < 0);
@@ -291,6 +301,7 @@ export function renderLD() {
     return `<button class="ldg${kick ? ' kick' : ''}" data-h="${m.h}" style="left:${pc(x)};top:${pc(y)}" aria-label="Đi tới đây"></button>`;
   }).join('');
   $('#ldStrips').innerHTML = ld.seats.map((cid, s) => {
+    if (!cid) return '';
     const p = playerOf(st, cid), inLane = ld.pos[s].filter((q) => q >= LANE0).length;
     return `<div class="oqs ldst${playing && ld.turn === s ? ' turn' : ''}${p.online ? '' : ' off'}"><b><i class="lddot" style="background:${SEAT[s].c}"></i>${p.bot ? '🤖 ' : ''}${esc(p.name)}${s === me ? ' (bạn)' : ''}</b><span class="sc">🏁 ${inLane}/4</span></div>`;
   }).join('');
@@ -323,7 +334,7 @@ export function renderLobbyLD(st, host) {
   const off = st.players.some((p) => !p.online && !p.bot), n = st.players.length;
   $('#rLobby').innerHTML = `
     <details class="card how"><summary>Luật Cá ngựa (chạm để xem)</summary><ol>
-        <li>Luôn có <b>4 màu</b>, mỗi màu 4 ngựa. Chỗ nào thiếu người thì máy ngồi vào. Ai đưa đủ <b>4 ngựa về đích</b> trước thì thắng.</li>
+        <li>Chơi <b>2 đến 4 người</b>, mỗi người một màu, mỗi màu 4 ngựa (màu nào không có người thì để trống). Ai đưa đủ <b>4 ngựa về đích</b> trước thì thắng.</li>
         <li>Mỗi lượt tung <b>2 xúc xắc</b>, cộng lại rồi đi <b>một ngựa</b> theo chiều ngược kim đồng hồ.</li>
         <li><b>Số đặc biệt</b> là hai xúc xắc giống nhau (1-1, 2-2…) hoặc 1-6. Tung ra số đặc biệt thì được <b>tung tiếp</b>, kể cả khi không đi được.</li>
         <li><b>Ra quân</b> chỉ khi tung số đặc biệt: ngựa được đặt ra ô xuất phát (có ★) và đứng yên ở đó, lần tung tiếp theo mới đi. Chưa tung được số đặc biệt thì chưa ra quân được.</li>
@@ -336,8 +347,8 @@ export function renderLobbyLD(st, host) {
       </ol></details>
     ${host ? botCardHtml(st) : ''}
     ${host
-      ? `<button class="btn big" data-act="start" ${off ? 'disabled' : ''}>BẮT ĐẦU VÁN</button>
-         <p class="hint center">${off ? 'Có người đang mất kết nối. Chờ họ vào lại hoặc bấm ✕ để mời ra.' : (n < 4 ? 'Mới có ' + n + ' người: ' + (4 - n) + ' máy sẽ tự ngồi vào cho đủ 4 màu.' : 'Đủ 4 người rồi, bắt đầu thôi!')}</p>`
+      ? `<button class="btn big" data-act="start" ${off || n < 2 ? 'disabled' : ''}>BẮT ĐẦU VÁN</button>
+         <p class="hint center">${off ? 'Có người đang mất kết nối. Chờ họ vào lại hoặc bấm ✕ để mời ra.' : (n < 2 ? 'Cần ít nhất 2 người. Mời thêm người hoặc bấm + để thêm máy.' : (n < 4 ? 'Đang có ' + n + ' người, bắt đầu luôn được (hoặc chờ thêm người cho đủ 4).' : 'Đủ 4 người rồi, bắt đầu thôi!'))}</p>`
       : '<p class="hint center">Chờ chủ phòng bắt đầu…</p>'}`;
 }
 export function renderOverLD(el, host) {
@@ -363,8 +374,8 @@ export function ldHostMessage(cid, m) {
 }
 
 registerGame({
-  id: 'cangua', title: 'CÁ NGỰA', name: 'Cá ngựa', icon: '🐴', cardTitle: 'Cá ngựa', blurb: '4 màu · tung 2 xúc xắc, đá ngựa đối thủ, ai đưa đủ 4 ngựa về đích trước thì thắng',
-  createHint: 'Bạn làm chủ phòng: điện thoại của bạn giữ luật và tung xúc xắc. Gửi mã phòng cho người chơi cùng (tối đa 4 người, thiếu thì máy ngồi vào).',
+  id: 'cangua', title: 'CÁ NGỰA', name: 'Cá ngựa', icon: '🐴', cardTitle: 'Cá ngựa', blurb: '2–4 người · tung 2 xúc xắc, đá ngựa đối thủ, ai đưa đủ 4 ngựa về đích trước thì thắng',
+  createHint: 'Bạn làm chủ phòng: điện thoại của bạn giữ luật và tung xúc xắc. Gửi mã phòng cho người chơi cùng (2 đến 4 người, muốn có máy thì thêm ở phòng chờ).',
   maxPlayers: 4, joinMidGame: false, kickMidGame: false, panel: '#rLD',
   bots: true, botTurn: ldBotTurn, botAct: ldBotAct, botDelay: () => Math.max(0, (G.ldBusy || 0) - Date.now()),
   quietActs: ['ldroll', 'ldskip'],

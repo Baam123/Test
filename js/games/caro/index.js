@@ -20,7 +20,7 @@ function hostStart() {
   const first = a.includes(st.crFirst) ? a.find((c) => c !== st.crFirst) : a[Math.floor(Math.random() * 2)];
   clearTimeout(G.crTimer);
   st.round++; st.phase = 'playing'; st.winner = null; G.dismissed = 0; st.crFirst = first;
-  st.cr = { seats: [first, a.find((c) => c !== first)], cells: newBoard(), turn: 0, moves: 0, last: null, line: null, over: false, winner: null, block2: st.crBlock !== false };
+  st.cr = { seats: [first, a.find((c) => c !== first)], cells: newBoard(), turn: 0, moves: 0, last: null, line: null, over: false, winner: null };
   broadcast();
 }
 function hostMove(cid, i) {
@@ -29,7 +29,7 @@ function hostMove(cid, i) {
   if (cr.seats[cr.turn] !== cid) { toastTo(cid, 'Chưa tới lượt bạn'); return; }
   if (cr.cells[i] !== -1) { toastTo(cid, 'Ô này không đánh được'); return; }
   cr.cells[i] = cr.turn; cr.moves++; cr.last = i;
-  cr.line = winLine(cr.cells, i, cr.block2);
+  cr.line = winLine(cr.cells, i);
   if (cr.line || cr.moves === N * N) cr.over = true; else cr.turn = 1 - cr.turn;
   broadcast();
   if (cr.over) end();
@@ -48,7 +48,7 @@ const botTurn = (st) => {
   if (st.phase !== 'playing' || !cr || cr.over) return null;
   return st.players.some((p) => p.cid === cr.seats[cr.turn] && p.bot) ? cr.seats[cr.turn] : null;
 };
-const botMove = (cid, level) => { const cr = G.st.cr; hostMove(cid, chooseMove(cr.cells, cr.turn, level, cr.block2)); };
+const botMove = (cid, level) => { const cr = G.st.cr; hostMove(cid, chooseMove(cr.cells, cr.turn, level)); };
 
 /* ---------- giao diện ---------- */
 const myTurn = () => { const st = G.st, cr = st.cr; return st.phase === 'playing' && cr && !cr.over && cr.seats[cr.turn] === G.cid; };
@@ -80,17 +80,16 @@ function renderBar(bar) {
   else bar.innerHTML = `<p class="hint center" style="margin:6px">Chờ ${esc(pname(cid))} đi…</p>` + (G.role === 'host' && p && !p.online ? `<button class="btn big" data-act="crskip">ĐI HỘ (mất kết nối)</button>` : '');
 }
 function renderLobby(st, host) {
-  const online = st.players.filter((p) => p.online).length, block = st.crBlock !== false;
+  const online = st.players.filter((p) => p.online).length;
   $('#rLobby').innerHTML = `
     <details class="card how"><summary>Luật Cờ caro (chạm để xem)</summary><ol>
       <li>Hai bên lần lượt đánh ✕ và ◯ lên bàn ${N}×${N}. ✕ đi trước, ván sau đổi người đi trước.</li>
-      <li>Ai có <b>5 quân liền nhau</b> trở lên (ngang, dọc hoặc chéo) thì thắng. Kín bàn thì hòa.</li>
-      <li>Khi bật <b>chặn 2 đầu</b>: hàng bị quân địch chặn cả hai đầu không được tính (mép bàn không tính là chặn).</li>
+      <li>Ai có <b>5 quân liền nhau</b> trở lên (ngang, dọc hoặc chéo) trước thì thắng. Kín bàn thì hòa.</li>
     </ol></details>
-    ${host ? `<div class="card"><div class="row"><span>Luật chặn 2 đầu</span><div class="segs"><button class="seg${block ? ' on' : ''}" data-act="crblock" data-v="1">Bật</button><button class="seg${block ? '' : ' on'}" data-act="crblock" data-v="0">Tắt</button></div></div></div>${botCardHtml(st)}
+    ${host ? `${botCardHtml(st)}
       <button class="btn big" data-act="start" ${online !== 2 ? 'disabled' : ''}>BẮT ĐẦU VÁN</button>
       <p class="hint center">${online !== 2 ? 'Cờ caro cần đúng 2 người (hoặc 1 người + 1 máy).' : 'Đủ người rồi, bắt đầu thôi!'}</p>`
-    : `<p class="hint center">Luật chặn 2 đầu: ${block ? 'bật' : 'tắt'}. Chờ chủ phòng bắt đầu…</p>`}`;
+    : '<p class="hint center">Chờ chủ phòng bắt đầu…</p>'}`;
 }
 function renderOver(el, host) {
   const st = G.st, w = st.cr && st.cr.winner;
@@ -141,7 +140,6 @@ registerGame({
     return true;
   },
   actions: {
-    crblock(b) { if (G.role === 'host') { G.st.crBlock = b.dataset.v === '1'; broadcast(); } },
     crskip() {
       const cr = G.st.cr, p = cr && G.st.players.find((x) => x.cid === cr.seats[cr.turn]);
       if (G.role === 'host' && p && !p.online) botMove(p.cid, 'easy');

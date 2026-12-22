@@ -75,6 +75,7 @@ html[data-anim=off] .ring{display:none}
 .modal h2{margin:6px 0 12px;font:800 24px/1.2 var(--display);color:var(--gold)}
 .winrow{display:flex;gap:6px;justify-content:center;margin:8px 0 14px}
 .scores{margin:12px 0 16px;border-top:1px solid var(--line)}
+.scores.many{max-height:30vh;max-height:30dvh;overflow-y:auto;overscroll-behavior:contain}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .modal .btn,.modal .ghostbtn{width:100%;margin-top:8px}
 .busy{position:fixed;inset:0;z-index:60;background:#000b;display:grid;place-items:center;text-align:center;padding:20px}
@@ -307,7 +308,7 @@ html[data-anim=on] #rOver:not(.settled) .cell.win:not(.empty){animation:cellwin 
 .bcbowl.lift{animation:bclift .6s var(--e-out) both}
 @keyframes bcshake{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-7px,-5px) rotate(-3deg)}45%{transform:translate(6px,-1px) rotate(2.5deg)}70%{transform:translate(-5px,-4px) rotate(-2deg)}}
 @keyframes bclift{0%{transform:none;opacity:1}100%{transform:translate(10px,-70px) rotate(10deg);opacity:0}}
-.bcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.bcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
 .bcgrid.lock .bcc{cursor:default}
 .bcc{position:relative;aspect-ratio:1/.8;border-radius:var(--r);border:1.5px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;transition:border-color .15s,box-shadow .15s,transform .12s var(--e-out),opacity .2s}
@@ -505,6 +506,26 @@ body:has(#rBI:not([hidden])) #app{padding-bottom:calc(8px + env(safe-area-inset-
 .crc.last{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--mute)}
 .crc.win{background:var(--line);box-shadow:inset 0 0 0 2px var(--txt)}
 
+/* ---------- cờ lật (Othello) ---------- */
+.otb{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:2px;width:100%;max-width:440px;aspect-ratio:1;margin:6px auto;padding:2px;background:#0b3d2b;border-radius:10px;touch-action:manipulation}
+.otc{position:relative;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:3px;background:#17724f;cursor:default;-webkit-tap-highlight-color:transparent}
+.otc.b::before,.otc.w::before{content:"";position:absolute;inset:9%;border-radius:50%;box-shadow:0 2px 3px #0009}
+.otc.b::before{background:radial-gradient(circle at 35% 30%,#4a505e,#0d0f14 62%)}
+.otc.w::before{background:radial-gradient(circle at 35% 30%,#fff,#d6d0bd 72%)}
+.otc.hint{cursor:pointer;background:#1d8059}
+.otc.hint::after{content:"";position:absolute;inset:39%;border-radius:50%;background:#fff;opacity:.45}
+.otc.hint:active{background:#25946a}
+.otc.last::after{content:"";position:absolute;width:20%;height:20%;left:40%;top:40%;border-radius:50%;background:var(--red);box-shadow:0 0 0 1px #fff8}
+.otc.last::before{animation:otpop .25s ease-out}
+.otc.fl0::before{animation:otflipa .42s ease-in-out}
+.otc.fl1::before{animation:otflipb .42s ease-in-out}
+@keyframes otpop{from{transform:scale(.3)}to{transform:scale(1)}}
+@keyframes otflipa{0%{transform:scaleX(1)}50%{transform:scaleX(.04)}100%{transform:scaleX(1)}}
+@keyframes otflipb{0%{transform:scaleX(1)}50%{transform:scaleX(.04)}100%{transform:scaleX(1)}}
+html[data-anim=off] .otc::before{animation:none!important}
+.otdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #fff6}
+.otdot.b{background:#0d0f14}.otdot.w{background:#f4f1e8}
+
 /* ---------- cờ tướng ---------- */
 .xqb{position:relative;width:100%;max-width:440px;margin:0 auto;aspect-ratio:9/10;container-type:inline-size;background:#e3b871;border-radius:8px}
 .xqb svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#5a3a12}
@@ -526,9 +547,10 @@ body:has(#rBI:not([hidden])) #app{padding-bottom:calc(8px + env(safe-area-inset-
 
 /* ===== Màn hình thấp (≤ 720px, vd 360×640): gọn phần đầu để bàn/bài của mình không bị thanh nút che ===== */
 @media (max-height:720px){
-  .players{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:4px 0 6px;padding-bottom:2px;scrollbar-width:none}
-  .players::-webkit-scrollbar{display:none}
-  .players>*{flex:none}
+  .players{margin:4px 0 6px;gap:4px}                                           /* danh sách tên vẫn 2 dòng + ô "…" (room.js) nhưng thu nhỏ chip để không tốn thêm chỗ */
+  .players .chip{min-height:26px;padding:0 9px;font-size:12px;gap:4px}
+  .players .chip.more{min-width:38px;padding:0 11px;font-size:14px}
+  .players .kick{width:18px;height:18px}
   .react{margin:0 0 4px;gap:5px}
   .react button{width:30px;height:30px;font-size:15px}
   /* poker: bài của mình lên trên thanh nút */
@@ -556,3 +578,74 @@ body:has(#rBI:not([hidden])) #app{padding-bottom:calc(8px + env(safe-area-inset-
   .bcc{aspect-ratio:1/.6}
   .bcgrid{margin:4px 0;gap:5px}
 }
+
+/* ===== Bắn tàu ===== */
+.btw{width:100%;max-width:360px;margin:6px auto}
+.btg{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:1px;width:100%;aspect-ratio:1;padding:2px;background:#0b3556;border-radius:10px;touch-action:manipulation}
+.btc{position:relative;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:2px;background:#1f6fa8;cursor:default;-webkit-tap-highlight-color:transparent}
+#btEn.can .btc:not(.hit):not(.miss):not(.sk){cursor:pointer;background:#2478b6}
+#btEn.can{box-shadow:0 0 0 2px var(--gold)}
+#btMy .btc{cursor:pointer}
+.btc.sh{background:#c3ccd6;box-shadow:inset 0 0 0 1px #6f7d8c}
+.btc.sh.mate{background:#e6d493}
+.btc.psel{background:#fff;box-shadow:inset 0 0 0 2px var(--gold)}
+.btc.sk{background:#2b3745;box-shadow:inset 0 0 0 1px #0d1620}
+.btc.rv{background:#9aabbd;box-shadow:inset 0 0 0 1px #5d6c7c}
+.btc.miss::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#ffffffc4}
+.btc.hit::after{content:"";position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#e5384f 60%,#a8182d);box-shadow:0 0 5px #ff6b6b}
+.btc.sel{box-shadow:inset 0 0 0 3px #fff}
+.btc.sel::before{content:"";position:absolute;left:50%;top:14%;bottom:14%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 3px #000a}
+.btc.sel::after{content:"";position:absolute;top:50%;left:14%;right:14%;height:2px;margin-top:-1px;background:#fff;box-shadow:0 0 3px #000a}
+.btc.last{box-shadow:inset 0 0 0 2px #ffe28a}
+.btc.last::after{animation:btpop .38s var(--e-spring)}
+.btc.hit.last::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #ffb199;animation:btring .55s ease-out forwards}
+@keyframes btpop{from{transform:scale(.1);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes btring{from{transform:scale(.4);opacity:1}to{transform:scale(2.2);opacity:0}}
+html[data-anim=off] .btc::after,html[data-anim=off] .btc::before{animation:none!important}
+.btmsg{min-height:22px;margin:6px 0 4px;text-align:center;font-size:14px;font-weight:600;color:var(--gold)}
+.btmine{display:flex;align-items:flex-start;gap:10px}
+.btmine .btinfo{flex:1;min-width:0}
+.btmine .btw{flex:0 0 44%;max-width:190px;margin:0}
+.btmine.big{display:block}
+.btmine.big .btw{max-width:360px;margin:6px auto}
+.btstrip b{max-width:none;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btstrip .sc{flex:none;white-space:nowrap}
+.btstrip u{text-decoration:none;color:var(--gold)}
+.btmine .btstrip b{white-space:normal;line-height:1.25}
+.bttray{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.btship{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:70px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--txt);
+  transition:transform .12s var(--e-out),border-color .2s}
+.btship:active{transform:scale(.95)}
+.btship .sq{display:flex;gap:2px}
+.btship .sq i{width:12px;height:12px;border-radius:2px;background:#c3ccd6;box-shadow:inset 0 0 0 1px #6f7d8c}
+.btship small{font-size:11px;color:var(--mute)}
+.btship.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--ring)}
+.btship.done::after{content:"✓";position:absolute;top:2px;right:6px;font-size:12px;font-weight:800;color:var(--gold)}
+.btctl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.btctl .ghostbtn{min-height:40px;padding:6px 4px;font-size:13px}
+.btteams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btteam{min-width:0;padding:10px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+.btteam h4{margin:0 0 6px;font:700 12px var(--display);letter-spacing:.14em;color:var(--gold)}
+.btm{padding:3px 0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btm.mute{color:var(--mute)}
+.btteam .ghostbtn{width:100%;margin-top:6px;min-height:36px;padding:6px;font-size:12px}
+@media (max-height:720px){
+  .btw{max-width:300px}
+  .btmine .btw{max-width:160px}
+  .btmine.big .btw{max-width:300px}
+  .btmsg{margin:4px 0 2px}
+  #s-room:has(#rBT:not([hidden])) #rPlayers{display:none}                  /* tên và đội đã có ở hai thanh trên/dưới bàn */
+}
+
+/* Binh xập xám */
+.bnrow{display:flex;justify-content:center;gap:4px;padding:4px 0 8px}
+.bnrow .pc.sel{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold)}
+
+/* Domino */
+.dmrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;padding:6px 0}
+.dmt{display:inline-flex;flex-direction:column;background:#f7f2e4;border-radius:6px;padding:2px;box-shadow:0 2px 4px #0006}
+.dmt.h{flex-direction:row}
+.dmt i{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:24px;height:24px;padding:2px}
+.dmt i+i{border-top:1px solid #0005}.dmt.h i+i{border-top:0;border-left:1px solid #0005}
+.dmt b{width:5px;height:5px;border-radius:50%;background:#1c1c1c;place-self:center}
+.dmt.sel{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold)}.dmt.dim{opacity:.45}

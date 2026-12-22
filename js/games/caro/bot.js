@@ -17,14 +17,14 @@ function score(b, i, p) {
   }
   return total;
 }
-const wins = (b, i, p, block2) => { b[i] = p; const w = !!winLine(b, i, block2); b[i] = -1; return w; };
+const wins = (b, i, p) => { b[i] = p; const w = !!winLine(b, i); b[i] = -1; return w; };
 
-export function chooseMove(board, p, level, block2) {
+export function chooseMove(board, p, level) {
   const b = [...board], empty = b.map((v, i) => (v === -1 ? i : -1)).filter((i) => i >= 0);
   if (empty.length === b.length) return (N * N - 1) / 2;
-  const win = empty.find((i) => wins(b, i, p, block2));
+  const win = empty.find((i) => wins(b, i, p));
   if (win !== undefined) return win;
-  const block = empty.find((i) => wins(b, i, 1 - p, block2));
+  const block = empty.find((i) => wins(b, i, 1 - p));
   if (block !== undefined && (level !== 'easy' || Math.random() < 0.7)) return block;
   const ranked = empty.map((i) => [score(b, i, p) * 1.1 + score(b, i, 1 - p) + Math.random(), i]).sort((x, y) => y[0] - x[0]);
   return ranked[level === 'easy' ? Math.floor(Math.random() * Math.min(5, ranked.length)) : 0]?.[1];

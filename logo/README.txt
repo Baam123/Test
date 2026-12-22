@@ -14,6 +14,12 @@ Trò nào có file thì app dùng ảnh đó, trò nào chưa có file thì vẫ
   xidach.png    Xì dách
   baicao.png    Bài cào
   poker.png     Poker
+  bantau.png    Bắn tàu
+  caro.png      Cờ caro
+  othello.png   Cờ lật
+  cotuong.png   Cờ tướng
+  binh.png      Binh xập xám
+  domino.png    Domino
 
 Kích thước: ảnh vuông, nên 256×256 hoặc 512×512 điểm ảnh. App tự bo góc ảnh, nên cứ để ảnh phủ kín hình vuông.
 Muốn xóa ảnh riêng để quay về logo vẽ sẵn thì xóa file đó đi.

@@ -8,7 +8,7 @@ import { GAMES, gameOf } from '../games/registry.js';
    Lưu / khôi phục phiên (phòng khi trình duyệt tải lại trang)
    ===================================================================== */
 export const saveMy = () => LS.set('bc_my', G.my);
-export const saveHost = () => G.local || LS.set('bc_host', { code: G.code, st: G.st, pin: G.pin, keys: G.keys, hands: G.tlHands, xd: G.xdData, pk: G.pkData, ba: G.baData, t: Date.now() });
+export const saveHost = () => G.local || LS.set('bc_host', { code: G.code, st: G.st, pin: G.pin, keys: G.keys, hands: G.tlHands, xd: G.xdData, pk: G.pkData, ba: G.baData, bt: G.btData, t: Date.now() });
 export const saveGuest = () => LS.set('bc_guest', { code: G.code, pin: G.pin, t: Date.now() });
 export function fresh(rec) { return rec && rec.code && Date.now() - rec.t < SESSION_TTL ? rec : null; }
 
@@ -25,7 +25,7 @@ export function refreshResume() {
    Mạng: dọn dẹp
    ===================================================================== */
 export function resetNet() {
-  clearTimeout(G.autoTimer); clearTimeout(G.retryTimer); clearTimeout(G.botTimer); G.local = false;
+  clearTimeout(G.autoTimer); clearTimeout(G.retryTimer); clearTimeout(G.botTimer); G.botKey = null; G.local = false;
   const p = G.peer; G.peer = null; G.hostConn = null;
   G.conns.forEach((c) => { try { c.close(); } catch (e) {} });
   G.conns = new Map();
