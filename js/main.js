@@ -10,6 +10,7 @@ import './games/cotuong/index.js';
 import './games/covua/index.js';
 import './games/cangua/index.js';
 import './games/bida/index.js';
+import './games/banbi/index.js';
 import './games/bantau/index.js';
 import './games/tienlen/index.js';
 import './games/xidach/index.js';

@@ -20,6 +20,7 @@ Trò nào có file thì app dùng ảnh đó, trò nào chưa có file thì vẫ
   cotuong.png   Cờ tướng
   binh.png      Binh xập xám
   domino.png    Domino
+  banbi.png     Bắn bi
 
 Kích thước: ảnh vuông, nên 256×256 hoặc 512×512 điểm ảnh. App tự bo góc ảnh, nên cứ để ảnh phủ kín hình vuông.
 Muốn xóa ảnh riêng để quay về logo vẽ sẵn thì xóa file đó đi.

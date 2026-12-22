@@ -146,6 +146,11 @@ const ICONS = {
       `${domi(20.5, 29, -14, [[-5, -15], [5, -15], [0, -10], [-5, -5], [5, -5], [-5, 5, RED], [0, 10, RED], [5, 15, RED]])}
        ${domi(44.5, 36, 13, [[-5, -15, RED], [5, -5, RED], [-5, 5], [5, 5], [-5, 10], [5, 10], [-5, 15], [5, 15]])}`);
   },
+
+  /* Bắn bi: vòng phấn và ba viên bi */
+  banbi: () => tile('#b9804a',
+    `<circle cx="32" cy="32" r="25" fill="none" stroke="${CREAM}" stroke-width="2.6" stroke-dasharray="7 5"/>` +
+    [[23, 24, 10, RED], [43, 27, 9, '#2b9fd9'], [30, 45, 11, '#4fbf5a']].map(([x, y, r, f]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${OUT}/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 4}" fill="#fff" opacity=".75"/>`).join('')),
 };
 
 /* chuỗi SVG logo của trò id; trò chưa có logo thì trả về chuỗi rỗng (trang chủ sẽ dùng biểu tượng chữ cũ) */
