@@ -545,8 +545,8 @@ html[data-anim=off] .otc::before{animation:none!important}
 .bcp .xdh .good{flex:none}
 #rPK .felt .board{background:#0000003d;border:0;border-radius:12px}                      /* nền tối cố định để ô trống nhìn rõ ở mọi giao diện */
 
-/* ===== Màn hình thấp (≤ 720px, vd 360×640): gọn phần đầu để bàn/bài của mình không bị thanh nút che ===== */
-@media (max-height:720px){
+/* ===== Màn hình thấp (≤ 820px, vd 360×640, 412×780): gọn phần đầu để bàn/bài của mình không bị thanh nút che ===== */
+@media (max-height:820px){
   .players{margin:4px 0 6px;gap:4px}                                           /* danh sách tên vẫn 2 dòng + ô "…" (room.js) nhưng thu nhỏ chip để không tốn thêm chỗ */
   .players .chip{min-height:26px;padding:0 9px;font-size:12px;gap:4px}
   .players .chip.more{min-width:38px;padding:0 11px;font-size:14px}
@@ -577,6 +577,25 @@ html[data-anim=off] .otc::before{animation:none!important}
   .bcp{padding:4px 6px}
   .bcc{aspect-ratio:1/.6}
   .bcgrid{margin:4px 0;gap:5px}
+  #rBC .xdrow{margin:4px 0;gap:5px}
+  #rBC .xdme{margin-top:0;padding:4px 10px}
+  /* binh xập xám: thấy đủ 3 chi và dòng báo binh lủng trên thanh nút */
+  #rBinh .xdrow{margin:4px 0;gap:5px}
+  #rBinh .xds{padding:4px 8px}
+  #rBinh .xds small{margin-top:1px}
+  #rBinh .xdme{margin-top:4px;padding:5px 8px}
+  #rBinh .xdme .xdh{margin-bottom:1px}
+  #rBinh .bnrow{padding:3px 0}
+  #rBinh .bnrow .pc.sel{transform:translateY(-3px)}
+  #rBinh .xdme .pc{height:60px}
+}
+@media (max-height:700px){
+  /* bầu cua, màn rất thấp: 4–6 người đặt đủ cửa vẫn thấy hết hai hàng ô cược */
+  #rBC .xdrow.g3 .pks{padding:3px 4px}
+  #rBC .bcp .bcb{margin-top:0;line-height:1.2}
+  #rBC .bcdie{width:34px;height:34px;font-size:21px}
+  #rBC .bcc{aspect-ratio:1/.55}
+  #rBC .bci{font-size:26px}
 }
 
 /* ===== Bắn tàu ===== */
@@ -629,11 +648,14 @@ html[data-anim=off] .btc::after,html[data-anim=off] .btc::before{animation:none!
 .btm{padding:3px 0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btm.mute{color:var(--mute)}
 .btteam .ghostbtn{width:100%;margin-top:6px;min-height:36px;padding:6px;font-size:12px}
-@media (max-height:720px){
+@media (max-height:820px){
   .btw{max-width:300px}
   .btmine .btw{max-width:160px}
   .btmine.big .btw{max-width:300px}
-  .btmsg{margin:4px 0 2px}
+  /* lúc bắn: màn thấp thì thu bàn địch vừa đủ để vẫn thấy hạm đội của mình bên dưới, không phải cuộn */
+  #btEnW{margin:4px auto;max-width:clamp(250px,calc(100vh - 370px),300px);max-width:clamp(250px,calc(100dvh - 370px),300px)}
+  .btmsg{margin:2px 0;min-height:20px}
+  .bttray{margin:5px 0}
   #s-room:has(#rBT:not([hidden])) #rPlayers{display:none}                  /* tên và đội đã có ở hai thanh trên/dưới bàn */
 }
 
@@ -649,3 +671,34 @@ html[data-anim=off] .btc::after,html[data-anim=off] .btc::before{animation:none!
 .dmt i+i{border-top:1px solid #0005}.dmt.h i+i{border-top:0;border-left:1px solid #0005}
 .dmt b{width:5px;height:5px;border-radius:50%;background:#1c1c1c;place-self:center}
 .dmt.sel{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold)}.dmt.dim{opacity:.45}
+/* ===== Cờ thú: bàn 7×9, thu theo chiều cao màn hình để thấy cả bàn lẫn thanh nút ===== */
+.ctb{width:min(100%,440px);width:min(100%,440px,max(266px,(100dvh - 390px) * 7 / 9));aspect-ratio:7/9;margin:0 auto;container-type:inline-size;
+  display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(9,1fr);gap:2px;padding:4px;border-radius:12px;background:#6b8f3f;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ctc{position:relative;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:#cfe0a0;cursor:pointer}
+.ctc.water{background:radial-gradient(ellipse at 30% 35%,#ffffff55 0 12%,transparent 13%),radial-gradient(ellipse at 70% 68%,#ffffff3d 0 10%,transparent 11%),#4ca3d9;border-radius:2px}
+.ctc.trap{background:repeating-linear-gradient(45deg,#d9b36a 0 4px,#c99c4f 4px 8px)}
+.ctc.den{background:#5a3a1e;box-shadow:inset 0 0 0 3px #e8c867}
+.ctc em{position:absolute;inset:0;display:grid;place-items:center;font:800 3.1cqw/1 system-ui,sans-serif;font-style:normal;color:#4a2f10;letter-spacing:.04em;pointer-events:none}
+.ctc.den em{color:#ffe9a8}
+.ctp{position:absolute;inset:6%;display:grid;place-items:center;border-radius:50%;background:#fdf6e3;border:.95cqw solid var(--pl-red);box-shadow:0 2px 3px #0006;font-size:7.4cqw;line-height:1;pointer-events:none;z-index:2}
+.ctp.s0,.ctdot.s0{--ct:var(--pl-red)}.ctp.s1,.ctdot.s1{--ct:var(--pl-blu)}
+.ctp.s0,.ctp.s1{border-color:var(--ct);background:color-mix(in srgb,var(--ct) 22%,#fdf6e3)}
+.ctp i{position:absolute;right:-6%;bottom:-6%;min-width:4.6cqw;height:4.6cqw;display:grid;place-items:center;border-radius:99px;background:var(--ct);color:#fff;font:800 3.2cqw/1 system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 1px #fff}
+.ctp.weak{border-style:dashed}.ctp.weak i{background:#333}
+.ctc.last{outline:2px solid #ffd646;outline-offset:-1px}
+.ctc.sel .ctp{box-shadow:0 0 0 3px #fff,0 0 0 5px #1e6fc6}
+.ctc.dot::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:#14361f;opacity:.55;box-shadow:0 0 0 2px #fff9;z-index:3}
+.ctc.cap::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #ffd646;box-shadow:0 0 0 1px #0008;z-index:3;pointer-events:none}
+.ctp.mv{z-index:6;animation:ctslide .3s var(--e-out)}
+.ctp.mv.jump{animation:ctjump .42s ease-in-out}
+.ctp.gh{z-index:1;animation:ctfade .3s ease-in forwards}
+@keyframes ctslide{from{transform:translate(calc(var(--dx) * 114%),calc(var(--dy) * 114%))}to{transform:none}}
+@keyframes ctjump{0%{transform:translate(calc(var(--dx) * 114%),calc(var(--dy) * 114%))}50%{transform:translate(calc(var(--dx) * 57%),calc(var(--dy) * 57%)) scale(1.4)}100%{transform:none}}
+@keyframes ctfade{0%,55%{opacity:1}100%{opacity:0;transform:scale(.4)}}
+html[data-anim=off] .ctp.gh{display:none}
+.ctstrip{margin:6px 0;padding:6px 10px;font-size:13px}
+.ctdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--ct)}
+.ctorder{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 8px;font-size:14px;margin:4px 0 0}
+.ctorder b{font-size:11px;color:var(--mute);margin-left:1px}
+#rCThu .oqnote{color:var(--gold)}
+@media (max-height:780px){#s-room:has(#rCThu:not([hidden])) .react{display:none}}   /* nhường chỗ cho bàn */

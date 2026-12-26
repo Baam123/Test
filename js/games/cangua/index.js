@@ -24,13 +24,39 @@ const PREF = [0, 2, 1, 3];            // ngồi ghế nào trước (người th
 const activeOf = (ld) => ld.seats.map(Boolean);   // ghế nào có người ngồi
 
 /* ---------- chủ phòng ---------- */
+/* Ai đã chọn màu thì ngồi đúng ghế đó; còn lại (kể cả máy) ưu tiên ngồi đối diện người đã có chỗ */
+function assignSeats(players) {
+  const seats = [null, null, null, null];
+  const list = [...players.filter((p) => !p.bot), ...players.filter((p) => p.bot)];
+  list.forEach((p) => { if (!p.bot && SEAT[p.ldColor] && !seats[p.ldColor]) seats[p.ldColor] = p.cid; });
+  list.forEach((p) => {
+    if (seats.includes(p.cid)) return;
+    const opp = seats.map((c, i) => (c ? (i + 2) % 4 : -1)).find((i) => i >= 0 && !seats[i]);
+    seats[opp ?? PREF.find((i) => !seats[i])] = p.cid;
+  });
+  return seats;
+}
+/* chọn màu ở phòng chờ; chạm lại màu đang chọn để bỏ */
+function hostLDColor(cid, c) {
+  const st = G.st, p = st.players.find((x) => x.cid === cid);
+  if (st.game !== 'cangua' || st.phase === 'playing' || !p || !SEAT[c]) return;
+  if (st.players.some((x) => x !== p && x.ldColor === c)) { toastTo(cid, 'Màu này có người chọn rồi'); return; }
+  p.ldColor = p.ldColor === c ? null : c;
+  broadcast();
+}
+function colorCard(st) {
+  const btns = SEAT.map((s, i) => {
+    const owner = st.players.find((p) => p.ldColor === i), mine = !!owner && owner.cid === G.cid;
+    return `<button class="seg" data-act="ldcolor" data-v="${i}" aria-pressed="${mine}" style="border:2px solid ${mine ? s.c : 'var(--line)'}" ${owner && !mine ? 'disabled' : ''}><i class="lddot" style="background:${s.c}"></i>${s.n}${owner ? `<small style="display:block">${mine ? '✓ Bạn' : esc(owner.name)}</small>` : ''}</button>`;
+  }).join('');
+  return `<div class="card"><h3>Chọn màu ngựa</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${btns}</div><p class="hint">Chạm lần nữa để bỏ chọn. Ai không chọn sẽ được xếp vào màu còn trống.</p></div>`;
+}
 export function hostStartLD() {
   const st = G.st;
   if (st.players.some((p) => !p.online && !p.bot)) { toast('Có người đang mất kết nối. Chờ họ vào lại hoặc mời họ ra.'); return; }
   if (st.players.length < 2) { toast('Cần ít nhất 2 người (hoặc bấm + để thêm máy)'); return; }
   if (st.players.length > 4) { toast('Tối đa 4 người'); return; }
-  const seats = [null, null, null, null];
-  [...st.players.filter((p) => !p.bot), ...st.players.filter((p) => p.bot)].forEach((p, i) => { seats[PREF[i]] = p.cid; });
+  const seats = assignSeats(st.players);
   const act = seats.map((c, s) => (c ? s : -1)).filter((s) => s >= 0);
   clearTimeout(G.ldTimer); G.ldBusy = 0;
   st.round++; st.phase = 'playing'; st.winner = null; G.dismissed = 0;
@@ -345,6 +371,7 @@ export function renderLobbyLD(st, host) {
         <li>Tung <b>số đôi</b> mà không ngựa nào đi đủ được tổng thì được đi <b>một nửa</b> (6-6: đi 6 ô). Không áp dụng cho 1-6.</li>
         <li>Thắng khi xếp kín 4 ô sâu nhất của đường đích (6, 5, 4, 3). Ván kết thúc ngay khi có người thắng.</li>
       </ol></details>
+    ${colorCard(st)}
     ${host ? botCardHtml(st) : ''}
     ${host
       ? `<button class="btn big" data-act="start" ${off || n < 2 ? 'disabled' : ''}>BẮT ĐẦU VÁN</button>
@@ -363,12 +390,13 @@ export function renderOverLD(el, host) {
   </div>`;
 }
 function ldDo(msg) {
-  if (G.role === 'host') { if (msg.t === 'ldroll') hostLDRoll(G.cid); else hostLDMove(G.cid, msg.h); }
+  if (G.role === 'host') { if (msg.t === 'ldroll') hostLDRoll(G.cid); else if (msg.t === 'ldcolor') hostLDColor(G.cid, msg.c); else hostLDMove(G.cid, msg.h); }
   else if (G.hostConn && G.hostConn.open) { try { G.hostConn.send(msg); } catch (e) { toast('Đang mất kết nối, thử lại sau giây lát'); } }
   else toast('Đang mất kết nối, thử lại sau giây lát');
 }
 export function ldHostMessage(cid, m) {
   if (m.t === 'ldroll') { hostLDRoll(cid); return true; }
+  if (m.t === 'ldcolor') { hostLDColor(cid, Number(m.c)); return true; }
   if (m.t === 'ldmove') { hostLDMove(cid, Number(m.h)); return true; }
   return false;
 }
@@ -393,6 +421,7 @@ registerGame({
   },
   actions: {
     ldroll() { ldDo({ t: 'ldroll' }); },
+    ldcolor(b) { ldDo({ t: 'ldcolor', c: +b.dataset.v }); },
     ldskip() { if (G.role === 'host') hostLDSkip(); },
     botadd() { hostAddBot(); },
     botdel() { hostRemoveBot(); },

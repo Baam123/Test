@@ -1,5 +1,6 @@
 /* Màn hình phòng: vẽ phần chung, còn phần riêng của từng trò thì hỏi trò đó (xem games/registry.js) */
 import { trackPresence } from './audio.js';
+import { syncChat } from './chat.js';
 import { fxArm } from './fx.js';
 import { G } from './state.js';
 import { $, esc } from './util.js';
@@ -20,6 +21,7 @@ export function render() {
   $('#rLock').hidden = !st.locked;
   $('#s-room [data-act=share]').hidden = !!G.local;
   $('#rCodeLb').textContent = G.local ? 'CHƠI VỚI' : 'MÃ PHÒNG';
+  syncChat();
   renderPlayers();
   const inGame = st.phase !== 'lobby';
   $('#rLobby').hidden = inGame;

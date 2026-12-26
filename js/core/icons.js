@@ -88,6 +88,16 @@ const ICONS = {
      <path d="M30 4.6h4v3.8h3.8v4H34V17h-4v-4.6h-3.8v-4H30Z" fill="${CREAM}" ${OUT}/>
      <rect x="15.5" y="49.5" width="33" height="8" rx="3.6" fill="${CREAM}" ${OUT}/>`),
 
+  /* Cờ thú: đầu sư tử */
+  cothu: () => tile('#5b8c2a',
+    `<path d="M32 6 39.5 11 48.5 11 51.5 19.5 58 26 55 34.5 57 43.5 49 47.5 45 55.5 36 54.5 32 58 28 54.5 19 55.5 15 47.5 7 43.5 9 34.5 6 26 12.500 19.5 15.5 11 24.5 11Z" fill="#e8872c" ${OUT}/>
+     <circle cx="19" cy="20" r="5.6" fill="#f6b84a" ${OUT}/><circle cx="45" cy="20" r="5.6" fill="#f6b84a" ${OUT}/>
+     <ellipse cx="32" cy="34" rx="16.5" ry="17.5" fill="#f6c766" ${OUT}/>
+     <ellipse cx="32" cy="43" rx="10" ry="7.4" fill="${CREAM}" stroke="${INK}" stroke-width="1.8"/>
+     <circle cx="25.5" cy="30" r="2.6" fill="${INK}"/><circle cx="38.5" cy="30" r="2.6" fill="${INK}"/>
+     <path d="M28.4 37.6H35.6L32 41.6Z" fill="${INK}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+     <path d="M32 41.6V44.4M32 44.4Q29 47.6 26 45M32 44.4Q35 47.6 38 45" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`),
+
   /* Bi-a: bi số 8 và bi cái */
   bida: () => tile('#b4652b',
     `<circle cx="27" cy="29" r="19" fill="#1d1d22" ${OUT}/>
@@ -146,11 +156,6 @@ const ICONS = {
       `${domi(20.5, 29, -14, [[-5, -15], [5, -15], [0, -10], [-5, -5], [5, -5], [-5, 5, RED], [0, 10, RED], [5, 15, RED]])}
        ${domi(44.5, 36, 13, [[-5, -15, RED], [5, -5, RED], [-5, 5], [5, 5], [-5, 10], [5, 10], [-5, 15], [5, 15]])}`);
   },
-
-  /* Bắn bi: vòng phấn và ba viên bi */
-  banbi: () => tile('#b9804a',
-    `<circle cx="32" cy="32" r="25" fill="none" stroke="${CREAM}" stroke-width="2.6" stroke-dasharray="7 5"/>` +
-    [[23, 24, 10, RED], [43, 27, 9, '#2b9fd9'], [30, 45, 11, '#4fbf5a']].map(([x, y, r, f]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${OUT}/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 4}" fill="#fff" opacity=".75"/>`).join('')),
 };
 
 /* chuỗi SVG logo của trò id; trò chưa có logo thì trả về chuỗi rỗng (trang chủ sẽ dùng biểu tượng chữ cũ) */

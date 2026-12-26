@@ -54,6 +54,6 @@ export function instantWin(hand) {
   hand.forEach((i) => cnt[i >> 2]++);
   if (cnt[12] === 4) return 'Tới trắng: tứ quý heo';
   if (cnt.slice(0, 12).every((x) => x >= 1)) return 'Tới trắng: sảnh rồng';
-  if (cnt.filter((x) => x >= 2).length >= 6) return 'Tới trắng: sáu đôi';
+  if (cnt.reduce((n, x) => n + Math.floor(x / 2), 0) >= 6) return 'Tới trắng: sáu đôi';   // tứ quý tính là 2 đôi
   return null;
 }

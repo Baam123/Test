@@ -332,36 +332,6 @@ export function makeEngine(ctx, dest) {
       tone({ f: 800, to: 560, t, dur: 0.04, vol: 0.1, a: 0.001 });
     },
 
-    /* ---- Mạt chược: quân ngà cứng gõ vào nhau ---- */
-    mjTile(t, k = 1) {   // một quân chạm quân: "lách"
-      const j = rnd(0.9, 1.12);
-      noise({ t, dur: 0.012, vol: 0.1 * k, type: 'bandpass', f: 4200 * j, q: 2.2, a: 0.001 });
-      tone({ f: 2100 * j, to: 1500 * j, t, dur: 0.028, type: 'triangle', vol: 0.07 * k, a: 0.001 });
-      tone({ f: 780 * j, to: 560 * j, t, dur: 0.04, vol: 0.05 * k, a: 0.001 });
-    },
-    mjClack(t) {         // đập quân xuống bàn: "chát"
-      SFX.mjTile(t, 1.3);
-      tone({ f: 240, to: 140, t, dur: 0.07, vol: 0.2, a: 0.001 });
-      noise({ t, dur: 0.05, vol: 0.07, type: 'lowpass', f: 1500, a: 0.001 });
-      SFX.mjTile(t + rnd(0.04, 0.06), 0.35);
-    },
-    mjPick(t) { SFX.mjTile(t, 1); },
-    mjShuffle(t) {       // xào bài: cả đống quân lạo xạo rồi dựng tường
-      noise({ t, dur: 1.0, vol: 0.03, type: 'bandpass', f: 2600, q: 0.7, a: 0.08 });
-      for (let i = 0; i < 38; i++) SFX.mjTile(t + Math.random() * 0.9, 0.3 + Math.random() * 0.6);
-      for (let i = 0; i < 4; i++) SFX.mjClack(t + 1.05 + i * 0.09);
-    },
-    mjCall(t) {          // ăn / phỗng / khui: dằn ba quân rồi một tiếng "ting"
-      for (let i = 0; i < 3; i++) SFX.mjTile(t + i * 0.045, 1);
-      SFX.mjClack(t + 0.16);
-      tone({ f: 988, t: t + 0.2, dur: 0.35, type: 'triangle', vol: 0.12, send: 0.2 });
-    },
-    mjFlower(t) {        // bốc được hoa
-      SFX.mjTile(t, 0.7);
-      tone({ f: 1318.5, t: t + 0.05, dur: 0.2, vol: 0.08, send: 0.2 });
-      tone({ f: 1760, t: t + 0.12, dur: 0.3, vol: 0.07, send: 0.2 });
-    },
-
     /* ---- Bắn tàu ---- */
     boom(t) {            // trúng tàu: đại bác nổ, tiếng ầm trầm rồi vỡ vụn
       tone({ f: 120, to: 38, t, dur: 0.55, vol: 0.45, a: 0.002 });
