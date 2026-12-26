@@ -8,18 +8,20 @@ import './games/caro/index.js';
 import './games/othello/index.js';
 import './games/cotuong/index.js';
 import './games/covua/index.js';
+import './games/cothu/index.js';
 import './games/cangua/index.js';
 import './games/bida/index.js';
-import './games/banbi/index.js';
 import './games/bantau/index.js';
 import './games/tienlen/index.js';
 import './games/xidach/index.js';
 import './games/baicao/index.js';
 import './games/binh/index.js';
 import './games/domino/index.js';
+import './games/matchuoc/index.js';
 import './games/poker/index.js';
 import { Snd } from './core/audio.js';
 import { hostLocal, isBot } from './core/bots.js';
+import { closeChat } from './core/chat.js';
 import { guestConnect } from './core/guest.js';
 import { broadcast, hostCreate, hostKick, pressReact, startRound } from './core/host.js';
 import { gameIcon } from './core/icons.js';
@@ -37,7 +39,7 @@ import { GAMES, gameOf } from './games/registry.js';
 
 const quiet = (act) => act === 'react' || Object.values(GAMES).some((g) => (g.quietActs || []).includes(act));
 /* Logo mỗi trò: mặc định là logo vẽ sẵn (core/icons.js). Nếu trong thư mục logo/ có file ảnh tên <mã trò>.png
-   (loto, baucua, oanquan, cochat, caro, othello, cotuong, cangua, covua, bida, tienlen, xidach, baicao, poker, bantau) thì tự dùng ảnh đó thay cho logo vẽ sẵn. */
+   (loto, baucua, oanquan, cochat, caro, othello, cotuong, cangua, covua, cothu, bida, tienlen, xidach, baicao, poker, bantau) thì tự dùng ảnh đó thay cho logo vẽ sẵn. */
 function renderHome() {
   $('#gameList').innerHTML = Object.values(GAMES).map((g, i) =>
     `<article class="game" style="--i:${i}"><div class="ico${gameIcon(g.id) ? ' gi' : ''}" data-ico="${g.id}">${gameIcon(g.id) || g.icon}</div><div class="grow"><h3>${esc(g.cardTitle)}</h3><p>${esc(g.blurb)}</p></div><button class="btn" data-act="${g.id}">CHƠI</button></article>`).join('');
@@ -57,6 +59,7 @@ renderHome();
 const askLeave = () => confirm(G.role === 'host' ? 'Đóng phòng? Mọi người sẽ bị thoát.' : 'Rời phòng?');
 onBackButton(() => {                                   // nút Back: đóng hộp thoại → hủy kết nối → hỏi rời phòng → về trang chủ
   if (!$('#rSettings').hidden) { $('#rSettings').hidden = true; pushSub(); return; }
+  if (closeChat()) { pushSub(); return; }
   if (!$('#rSheet').hidden) { $('#rSheet').hidden = true; pushSub(); return; }
   if (!$('#busy').hidden) { leaveRoom(true); show('loto'); return; }
   const active = document.querySelector('.screen.active');
