@@ -9,6 +9,7 @@ import { $, LS, esc, shuffle } from '../../core/util.js';
 import { registerGame } from '../registry.js';
 import { chooseClaim, chooseTurn } from './bot.js';
 import * as E from './engine.js';
+import './land.js';
 import { WINDS, claimsFor, hasClaim, isWin, kindOf, selfKongs, sortHand, tileName } from './rules.js';
 import { back, tile } from './tiles.js';
 
@@ -127,7 +128,7 @@ function send(m) {
 
 /* ---------- giao diện ---------- */
 const who = (cid) => (cid === G.cid ? 'Bạn' : esc(pname(cid)));
-const wind = (mj, s) => WINDS[s];
+const WIND_CH = '東南西北';
 function meldHtml(m, small = ' sm') {
   const t = m.type === 'ckong' ? [back(small), tile(m.tiles[1], small), tile(m.tiles[2], small), back(small)] : m.tiles.map((id) => tile(id, small));
   return `<span class="mjmeld">${t.join('')}</span>`;
@@ -148,59 +149,81 @@ function noteText(mj) {
   return 'Hết bài';
 }
 const CALL = { chi: 'ĂN!', pong: 'PHỖNG!', kong: 'KHUI!', rob: 'KHUI!', hu: 'Ù!' };
-function seatHtml(mj, s) {
-  const cid = mj.order[s], st = G.st, p = st.players.find((x) => x.cid === cid) || { name: '?', online: false };
-  const turn = st.phase === 'playing' && mj.phase === 'discard' && mj.turn === s;
+function seatInfo(mj, s) {
+  const cid = mj.order[s], p = G.st.players.find((x) => x.cid === cid) || { name: '?', online: false, wins: 0 };
+  const turn = G.st.phase === 'playing' && mj.phase === 'discard' && mj.turn === s;
   const win = mj.winner && mj.winner.seat === s;
   const fl = mj.flowers[cid].length;
-  return `<div class="mjseat${turn ? ' turn' : ''}${win ? ' win' : ''}${p.online ? '' : ' off'}">
-    <b>${p.bot ? '🤖 ' : ''}${esc(p.name)}</b>
-    <small>${wind(mj, s)} · ${mj.counts[cid]} quân${fl ? ` · ✿${fl}` : ''}</small>
-    <div class="mjmelds">${meldsHtml(mj, cid)}${mj.reveal ? `<span class="mjmeld shown">${mj.reveal[cid].map((id) => tile(id, ' sm')).join('')}</span>` : ''}</div></div>`;
+  return { cid, p, stats: `🏆${p.wins}${fl ? ' ✿' + fl : ''}`, cls: (turn ? ' turn' : '') + (win ? ' win' : '') + (p.online ? '' : ' off') };
+}
+const revealHtml = (ids) => `<div class="mjreveal">${sortHand(ids).map((id) => tile(id)).join('')}</div>`;
+/* người ngồi đối diện: một hàng ngang trên đầu bàn */
+function topHtml(mj, s) {
+  const { cid, p, stats, cls } = seatInfo(mj, s);
+  return `<div class="mjtop${cls}">
+    <span class="mjplate"><i class="mjwd">${WIND_CH[s]}</i><b>${p.bot ? '🤖 ' : ''}${esc(p.name)}</b><small>${stats}</small></span>
+    ${mj.reveal ? revealHtml(mj.reveal[cid]) : `<span class="mjstrip">${back().repeat(mj.counts[cid])}</span>`}${meldsHtml(mj, cid)}</div>`;
+}
+/* người hai bên: một cột dọc, mỗi vạch xanh là một quân đang úp */
+function sideHtml(mj, s, side) {
+  const { cid, p, stats, cls } = seatInfo(mj, s);
+  return `<div class="mjside ${side}${cls}"><i class="mjwd">${WIND_CH[s]}</i>
+    <b>${p.bot ? '🤖 ' : ''}${esc(p.name)}</b><small>${stats}</small>
+    <div class="mjmelds">${meldsHtml(mj, cid)}</div>${mj.reveal ? revealHtml(mj.reveal[cid]) : `<div class="mjstack">${'<i></i>'.repeat(mj.counts[cid])}</div>`}</div>`;
+}
+/* quân người này đã đánh. Hai bên xếp tối đa 3 hàng, trên dưới 2 hàng, nhiều hơn thì nới ngang nên không đè nhau */
+function poolHtml(mj, s, spot, last) {
+  const ids = mj.river.filter((r) => r[1] === s).map((r) => r[0]);
+  const rows = spot === 'left' || spot === 'right' ? 3 : 2;
+  const cols = Math.max(rows === 3 ? 6 : 11, Math.ceil(ids.length / rows));
+  return `<div class="mjpool p-${spot}" style="--c:${cols}">${ids.map((id) => tile(id, id === last ? ' last' : '')).join('')}</div>`;
 }
 function renderGame() {
   const st = G.st, mj = st.mj, box = $('#rMJ');
   if (!mj) { box.innerHTML = ''; return; }
   const me = seatOf(G.cid), base = Math.max(me, 0), playing = st.phase === 'playing';
-  /* đi ngược chiều kim đồng hồ: người ngay trước mình (được ăn quân của họ) bên trái, đối diện ở giữa, người sau mình bên phải */
-  const seats = (me < 0 ? [0, 1, 2, 3] : [3, 2, 1].map((d) => (base + d) % 4)).map((s) => seatHtml(mj, s)).join('');
+  /* đi ngược chiều kim đồng hồ: người sau mình bên phải, đối diện ở trên, người ngay trước mình (được ăn quân của họ) bên trái */
+  const at = (d) => (base + d) % 4;
   const asking = myClaim();
-  const river = mj.river.map(([id], i) => tile(id, ' sm' + (i === mj.river.length - 1 && mj.ev && mj.ev.id === id ? ' last' : ''))).join('');
+  const end = mj.river[mj.river.length - 1], last = end && mj.ev && mj.ev.id === end[0] ? end[0] : -1;
+  const pools = ['bottom', 'right', 'top', 'left'].map((spot, d) => poolHtml(mj, at(d), spot, last)).join('');
+  const now = !playing ? -1 : mj.phase === 'discard' ? mj.turn : mj.phase === 'claim' ? mj.last.by : -1;
+  const dial = `<div class="mjdial"><b>${mj.wall}</b><span>quân còn</span>${[0, 1, 2, 3].map((d) => `<i class="d${d}${now === at(d) ? ' on' : ''}">${WIND_CH[at(d)]}</i>`).join('')}</div>`;
   const call = G.mjCall && performance.now() < G.mjCall.until && CALL[G.mjCall.type];
-  let mine = '<p class="hint center">Bạn đang xem ván này.</p>';
+  const mineInfo = seatInfo(mj, base), myTurn = playing && mj.phase === 'discard' && mj.turn === me;
+  const flowers = mj.flowers[mineInfo.cid];
+  let cells = '<p class="mjwatch">Bạn đang xem ván này.</p>';
   if (me >= 0) {
     const drawn = myDrawn(), hand = sortHand(myHand());
     if (drawn !== null && hand.includes(drawn)) { hand.splice(hand.indexOf(drawn), 1); hand.push(drawn); }   // quân vừa bốc để cuối
     const hot = new Set(asking ? [...(asking.pong || []), ...(asking.kong || []), ...asking.chi.flat()] : []);
-    const turn = playing && mj.phase === 'discard' && mj.turn === me;
-    const cells = hand.map((id) => tile(id, (G.mjSel === id && turn ? ' sel' : '') + (id === drawn ? ' drawn' : '') + (hot.has(id) ? ' hot' : ''), 'button')).join('');
-    const extra = meldsHtml(mj, G.cid) + (mj.flowers[G.cid].length ? `<span class="mjmeld flowers">${mj.flowers[G.cid].map((id) => tile(id, ' sm')).join('')}</span>` : '');
-    mine = `<div class="mjme${turn ? ' turn' : ''}${mj.winner && mj.winner.seat === me ? ' win' : ''}">
-      <div class="mjmeh"><b>Bạn · ${wind(mj, me)}</b><span class="mjmelds">${extra}</span></div>
-      <div class="mjhand">${cells}</div></div>`;
+    cells = hand.map((id) => tile(id, (G.mjSel === id && myTurn ? ' sel' : '') + (id === drawn ? ' drawn' : '') + (hot.has(id) ? ' hot' : ''), 'button')).join('');
   }
-  box.innerHTML = `<div class="mjseats">${seats}</div>
-    <div class="mjfelt"><div class="mjinfo"><span>${noteText(mj)}</span><span>Còn <b>${mj.wall}</b> quân</span></div>
-      <div class="mjriver${mj.river.length > 42 ? ' dense' : ''}">${river}</div>${call ? `<div class="mjcall" style="animation-delay:-${Math.round(1100 - (G.mjCall.until - performance.now()))}ms">${call}</div>` : ''}</div>${mine}`;
+  box.innerHTML = `<div class="mjtable">${topHtml(mj, at(2))}${sideHtml(mj, at(3), 'l')}${sideHtml(mj, at(1), 'r')}${pools}${dial}
+    ${call ? `<div class="mjcall" style="animation-delay:-${Math.round(1100 - (G.mjCall.until - performance.now()))}ms">${call}</div>` : ''}
+    <div class="mjnote${myTurn ? ' turn' : ''}"><span>${noteText(mj)}</span><b>${me >= 0 ? 'Bạn' : esc(mineInfo.p.name)} · gió ${WINDS[base]} · 🏆${mineInfo.p.wins}</b></div>
+    <div class="mjmine">${meldsHtml(mj, mineInfo.cid)}${flowers.length ? `<span class="mjmeld flowers">${flowers.map((id) => tile(id)).join('')}</span>` : ''}</div>
+  </div><div class="mjhand">${cells}</div>`;
 }
 function renderBar(bar) {
   const st = G.st, mj = st.mj;
   if (!mj) return;
   const me = seatOf(G.cid);
-  const hint = (t) => `<p class="hint center mjhint">${t}</p>`;
-  const skip = G.role === 'host' && offlineNow().length ? '<button class="btn big" data-act="mjskip">ĐÁNH HỘ (mất kết nối)</button>' : '';
+  const hint = (t) => `<p class="mjhint">${t}</p>`;
+  const skip = G.role === 'host' && offlineNow().length ? '<button class="btn" data-act="mjskip">ĐÁNH HỘ (mất kết nối)</button>' : '';
+  const one = (html) => { bar.innerHTML = `<div class="mjact one">${html}</div>`; };
   if (mj.phase === 'claim') {
     const o = myClaim();
-    if (!o) { bar.innerHTML = '<div>' + hint('Chờ xem có ai ăn, phỗng hay ù…') + skip + '</div>'; return; }
+    if (!o) { one(skip); return; }
     const id = mj.last.id;
-    const btn = (v, label, cls = '') => `<button class="btn${cls}" data-act="mjclaim" data-v="${v}">${label}</button>`;
-    bar.innerHTML = `<div class="mjask"><div class="mjlast">${tile(id, ' mjbig')}<small>${who(mj.order[mj.last.by])}</small></div><div class="mjbtns">
-      ${o.hu ? btn('hu', 'Ù!', ' red') : ''}${o.kong ? btn('kong', 'KHUI') : ''}${o.pong ? btn('pong', 'PHỖNG') : ''}
-      ${o.chi.map((ids, i) => btn('chi:' + i, 'ĂN ' + sortHand([...ids, id]).map((x) => tile(x, ' sm')).join(''), ' mjchi')).join('')}
-      <button class="ghostbtn" data-act="mjclaim" data-v="pass">BỎ QUA</button></div></div>`;
+    const btn = (v, label, cls = 'btn') => `<button class="${cls}" data-act="mjclaim" data-v="${v}">${label}</button>`;
+    bar.innerHTML = `<div class="mjact many"><div class="mjask"><div class="mjlast">${tile(id, ' mjbig')}<small>${who(mj.order[mj.last.by])}</small></div><div class="mjbtns">
+      ${o.hu ? btn('hu', 'Ù!', 'btn red') : ''}${o.kong ? btn('kong', 'KHUI') : ''}${o.pong ? btn('pong', 'PHỖNG') : ''}
+      ${o.chi.map((ids, i) => btn('chi:' + i, 'ĂN ' + sortHand([...ids, id]).map((x) => tile(x)).join(''), 'btn mjchi')).join('')}
+      ${btn('pass', 'BỎ QUA', 'ghostbtn')}</div></div></div>`;
     return;
   }
-  if (mj.turn !== me) { bar.innerHTML = '<div>' + hint('Tới lượt ' + who(mj.order[mj.turn]) + '…') + skip + '</div>'; return; }
+  if (mj.turn !== me) { one(skip); return; }
   const hand = myHand(), drawn = myDrawn(), btns = [];
   if (drawn !== null && isWin(hand)) btns.push('<button class="btn red" data-act="mjhu">Ù!</button>');
   if (drawn !== null && mj.wall) selfKongs(hand, mj.melds[G.cid]).forEach((k) => {
@@ -208,7 +231,8 @@ function renderBar(bar) {
     btns.push(`<button class="ghostbtn" data-act="mjkong" data-v="${k.kind}">KHUI ${tileName(id)}</button>`);
   });
   if (G.mjSel != null && hand.includes(G.mjSel)) btns.push(`<button class="btn" data-act="mjdiscard">ĐÁNH ${tileName(G.mjSel).toUpperCase()}</button>`);
-  bar.innerHTML = `<div>${btns.length ? `<div class="mjbtns">${btns.join('')}</div>` : hint('Tới lượt bạn: chạm quân để chọn, chạm lần nữa để đánh')}</div>`;
+  if (btns.length > 1) bar.innerHTML = `<div class="mjact many"><div class="mjbtns">${btns.join('')}</div></div>`;
+  else one(btns[0] || hint('Tới lượt bạn: chạm quân để chọn, chạm lần nữa để đánh'));
 }
 function renderLobby(st, host) {
   $('#rLobby').innerHTML = `<details class="card how"><summary>Luật Mạt chược (chạm để xem)</summary><ol>
@@ -219,6 +243,7 @@ function renderLobby(st, host) {
       <li><b>Khui</b>: đủ 4 quân giống nhau, được bốc bù 1 quân. Khui thêm vào bộ đã phỗng mà người khác đang chờ quân đó thì họ được cướp để ù.</li>
       <li><b>Hoa</b>: bốc phải thì lật ra, bốc bù. Hoa không tính vào bài.</li>
       <li>Ưu tiên: ù → phỗng/khui → ăn. Hai người cùng ù thì người gần lượt hơn thắng. Hết bài mà chưa ai ù là hòa. Ai ù làm cái ván sau.</li></ol></details>
+    <p class="hint center">📱 Vào ván màn hình xoay ngang, bạn cầm ngang máy nhé.</p>
     ${host ? botCardHtml(st) + '<button class="btn big" data-act="start">CHIA BÀI</button><p class="hint center">Thiếu người thì máy tự ngồi vào cho đủ 4.</p>' : '<p class="hint center">Chờ chủ phòng chia bài…</p>'}`;
 }
 function renderOver(el, host) {
@@ -235,9 +260,9 @@ function renderOver(el, host) {
       <div class="mjwin">${meldsHtml(mj, cid)}<span class="mjmeld shown">${rest.map((id) => tile(id, ' sm')).join('')}${tile(w.tile, ' sm last')}</span></div>`;
   }
   const total = [...st.players].sort((a, b) => b.wins - a.wins).map((p) => `<div class="srow"><span>${esc(p.name)}</span><b>🏆 ${p.wins}</b></div>`).join('');
-  el.innerHTML = `<div class="modal">${top}<div class="scores">${total}</div>
+  el.innerHTML = `<div class="modal mjres"><div>${top}</div><div><div class="scores">${total}</div>
     ${host ? '<button class="btn big" data-act="again">VÁN MỚI</button><button class="ghostbtn" data-act="tolobby">Về phòng chờ</button>' : '<p class="hint">Chờ chủ phòng mở ván mới…</p>'}
-    <button class="ghostbtn" data-act="closeover">Xem bài cả bàn</button></div>`;
+    <button class="ghostbtn" data-act="closeover">Xem bài cả bàn</button></div></div>`;
 }
 function onState(st) {
   const mj = st.mj, prev = G.mjPrev;
