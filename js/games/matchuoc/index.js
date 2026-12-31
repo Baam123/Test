@@ -1,15 +1,17 @@
 /* Trò Mạt chược (4 người, thiếu thì máy ngồi vào). Chủ phòng giữ tường bài và bài trên tay mọi người. */
 import { Snd } from '../../core/audio.js';
 import { botCardHtml, hostAddBot, hostRemoveBot, hostSetBotLevel } from '../../core/bots.js';
+import { animOn } from '../../core/fx.js';
 import { broadcast, pname, sendTo } from '../../core/host.js';
 import { render } from '../../core/room.js';
 import { G } from '../../core/state.js';
-import { confetti, toast, vibrate } from '../../core/ui.js';
+import { toast, vibrate } from '../../core/ui.js';
 import { $, LS, esc, shuffle } from '../../core/util.js';
 import { registerGame } from '../registry.js';
 import { chooseClaim, chooseTurn } from './bot.js';
 import * as E from './engine.js';
 import './land.js';
+import { animateTable, resetMotion } from './motion.js';
 import { WINDS, claimsFor, hasClaim, isWin, kindOf, selfKongs, sortHand, tileName } from './rules.js';
 import { back, tile } from './tiles.js';
 
@@ -180,7 +182,7 @@ function poolHtml(mj, s, spot, last) {
 }
 function renderGame() {
   const st = G.st, mj = st.mj, box = $('#rMJ');
-  if (!mj) { box.innerHTML = ''; return; }
+  if (!mj) { box.innerHTML = ''; resetMotion(); return; }
   const me = seatOf(G.cid), base = Math.max(me, 0), playing = st.phase === 'playing';
   /* đi ngược chiều kim đồng hồ: người sau mình bên phải, đối diện ở trên, người ngay trước mình (được ăn quân của họ) bên trái */
   const at = (d) => (base + d) % 4;
@@ -189,7 +191,7 @@ function renderGame() {
   const pools = ['bottom', 'right', 'top', 'left'].map((spot, d) => poolHtml(mj, at(d), spot, last)).join('');
   const now = !playing ? -1 : mj.phase === 'discard' ? mj.turn : mj.phase === 'claim' ? mj.last.by : -1;
   const dial = `<div class="mjdial"><b>${mj.wall}</b><span>quân còn</span>${[0, 1, 2, 3].map((d) => `<i class="d${d}${now === at(d) ? ' on' : ''}">${WIND_CH[at(d)]}</i>`).join('')}</div>`;
-  const call = G.mjCall && performance.now() < G.mjCall.until && CALL[G.mjCall.type];
+  const callLeft = G.mjCall ? G.mjCall.until - performance.now() : 0;          // vẽ lại giữa chừng thì chữ hô chạy tiếp, không diễn lại
   const mineInfo = seatInfo(mj, base), myTurn = playing && mj.phase === 'discard' && mj.turn === me;
   const flowers = mj.flowers[mineInfo.cid];
   let cells = '<p class="mjwatch">Bạn đang xem ván này.</p>';
@@ -200,10 +202,12 @@ function renderGame() {
     cells = hand.map((id) => tile(id, (G.mjSel === id && myTurn ? ' sel' : '') + (id === drawn ? ' drawn' : '') + (hot.has(id) ? ' hot' : ''), 'button')).join('');
   }
   box.innerHTML = `<div class="mjtable">${topHtml(mj, at(2))}${sideHtml(mj, at(3), 'l')}${sideHtml(mj, at(1), 'r')}${pools}${dial}
-    ${call ? `<div class="mjcall" style="animation-delay:-${Math.round(1100 - (G.mjCall.until - performance.now()))}ms">${call}</div>` : ''}
+    ${callLeft > 0 ? `<div class="mjcall${G.mjCall.type === 'hu' ? ' hu' : ''}" style="animation-duration:${G.mjCall.ms}ms;animation-delay:-${Math.round(G.mjCall.ms - callLeft)}ms">${CALL[G.mjCall.type]}</div>` : ''}
     <div class="mjnote${myTurn ? ' turn' : ''}"><span>${noteText(mj)}</span><b>${me >= 0 ? 'Bạn' : esc(mineInfo.p.name)} · gió ${WINDS[base]} · 🏆${mineInfo.p.wins}</b></div>
     <div class="mjmine">${meldsHtml(mj, mineInfo.cid)}${flowers.length ? `<span class="mjmeld flowers">${flowers.map((id) => tile(id)).join('')}</span>` : ''}</div>
   </div><div class="mjhand">${cells}</div>`;
+  const ready = me < 0 || G.role === 'host' || myHand().length === mj.counts[G.cid];
+  animateTable(box, { mj, round: st.round, base, playing, ready, drawn: me >= 0 ? myDrawn() : null });
 }
 function renderBar(bar) {
   const st = G.st, mj = st.mj;
@@ -249,6 +253,12 @@ function renderLobby(st, host) {
 function renderOver(el, host) {
   const st = G.st, mj = st.mj;
   if (!mj || st.phase !== 'ended') { el.hidden = true; return; }
+  const wait = (G.mjOverAt || 0) - performance.now();               // có người ù: cho xem hiệu ứng trên bàn rồi mới hiện bảng kết quả
+  if (wait > 0) {
+    el.hidden = true; el.innerHTML = '';
+    clearTimeout(G.mjOverTimer); G.mjOverTimer = setTimeout(render, wait + 20);
+    return;
+  }
   const w = mj.winner;
   let top = '<div class="big">🤝</div><h2>HÒA!</h2><p class="hint">Hết bài mà chưa ai ù</p>';
   if (w) {
@@ -275,14 +285,15 @@ function onState(st) {
     const t = mj.ev.type;
     if (t === 'discard') Snd.sfx('mjClack');
     else if (t === 'flower') Snd.sfx('mjFlower');
-    else if (CALL[t]) { G.mjCall = { type: t, until: performance.now() + 1100 }; if (t !== 'hu') Snd.sfx('mjCall'); }
+    else if (CALL[t]) { const ms = t === 'hu' ? 2000 : 1100; G.mjCall = { type: t, ms, until: performance.now() + ms }; if (t !== 'hu') Snd.sfx('mjCall'); }
   }
   const mine = st.phase === 'playing' && ((mj.phase === 'discard' && mj.order[mj.turn] === G.cid) || myClaim());
   if (mine && G.mjAlert !== askKey()) { G.mjAlert = askKey(); setTimeout(() => Snd.sfx('turn'), fresh ? 1400 : 250); vibrate(40); }
   if (st.phase === 'ended' && prev && prev.phase === 'playing') {
     const won = mj.winner && mj.order[mj.winner.seat] === G.cid;
     Snd.sfx(won ? 'win' : mj.winner ? 'other' : 'pass');
-    if (won) { vibrate([80, 60, 80]); confetti(); }
+    if (won) vibrate([80, 60, 80]);
+    G.mjOverAt = mj.winner && animOn() ? performance.now() + 2300 : 0;
   }
 }
 
@@ -291,12 +302,12 @@ registerGame({
   createHint: 'Bạn làm chủ phòng: điện thoại của bạn chia bài và giữ luật. Gửi mã phòng cho người chơi cùng; thiếu người thì máy ngồi vào cho đủ 4.',
   maxPlayers: 4, joinMidGame: false, kickMidGame: false, panel: '#rMJ',
   bots: true, botTurn, botAct: (cid) => botAct(cid),
-  botDelay: () => (G.st.mj && CALL[G.st.mj.ev?.type] ? 700 : 0),
+  botDelay: () => { const mj = G.st.mj; return !mj ? 0 : CALL[mj.ev?.type] ? 700 : mj.river.length ? 0 : 1300; },   // đầu ván chờ chia bài xong
   quietActs: ['mjdiscard', 'mjclaim', 'mjhu', 'mjkong'],
   hostStart, renderLobby, renderGame, renderOver, renderBar, onState,
   onPlayerJoined: sendHandTo,
   onResume() { const s = LS.get('bc_matchuoc', null); if (s && s.code === G.code) G.mjData = s.d; },
-  resetLocal() { G.mjData = null; G.mjHand = null; G.mjDrawn = null; G.mjRound = null; G.mjSel = null; G.mjPrev = null; G.mjDone = null; G.mjAlert = null; G.mjCall = null; },
+  resetLocal() { G.mjData = null; G.mjHand = null; G.mjDrawn = null; G.mjRound = null; G.mjSel = null; G.mjPrev = null; G.mjDone = null; G.mjAlert = null; G.mjCall = null; G.mjOverAt = 0; clearTimeout(G.mjOverTimer); resetMotion(); },
   hostMessage(cid, m) { if (m.t !== 'mjmove') return false; hostMove(cid, m); return true; },
   guestMessage(m) {
     if (m.t !== 'mjhand') return false;
