@@ -15,9 +15,9 @@
 <script>try{var t=JSON.parse(localStorage.getItem('bc_theme'));if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/games.css">
-<link rel="stylesheet" href="css/matchuoc.css">
 <link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/daichien.css">
 </head>
 <body>
 <div id="app">
@@ -54,9 +54,10 @@
     </div>
     <div class="card" id="soloCard" hidden>
       <h3>Chơi với máy</h3>
-      <p class="hint" style="margin-top:0">Không cần mạng, không cần ai khác: bạn đấu với 3 máy. Chỉnh số máy và độ khó trong phòng chờ.</p>
+      <p id="soloHint" class="hint" style="margin-top:0">Không cần mạng, không cần ai khác: bạn đấu với 3 máy. Chỉnh số máy và độ khó trong phòng chờ.</p>
       <button class="btn big" data-act="solo">🤖 CHƠI VỚI MÁY</button>
     </div>
+    <div id="multiBox">
     <div class="divider">HOẶC CHƠI VỚI BẠN BÈ</div>
     <div class="card">
       <h3>Tạo phòng mới</h3>
@@ -78,6 +79,7 @@
         <input id="inJoinPin" maxlength="6" inputmode="numeric" placeholder="Chủ phòng cho bạn biết" autocomplete="off">
       </div>
       <button class="btn red big" data-act="join">VÀO PHÒNG</button>
+    </div>
     </div>
   </section>
 
@@ -116,7 +118,6 @@
     <div id="rBA" hidden></div>
     <div id="rBinh" hidden></div>
     <div id="rDomino" hidden></div>
-    <div id="rMJ" hidden></div>
     <div id="rPK" hidden></div>
     <div id="rCC" hidden></div>
     <div id="rCaro" hidden></div>
@@ -128,6 +129,7 @@
     <div id="rCThu" hidden></div>
     <div id="rBI" hidden></div>
     <div id="rBT" hidden></div>
+    <div id="rDC" hidden></div>
 
     <div id="rKinhBar" class="kinhbar" hidden></div>
     <div id="rOver" class="overlay" hidden></div>

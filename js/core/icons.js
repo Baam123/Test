@@ -19,6 +19,12 @@ const num = (x, y, size, fill, t) => `<text x="${x}" y="${y}" text-anchor="middl
 const line = (d, col, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.8}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 const ICONS = {
+  /* Đại chiến truyền thuyết: khiên vàng trước hai cây tre bắt chéo */
+  daichien: () => tile('#b8342b',
+    `${line('M13 52 50 13', '#7cb342', 4.4)}${line('M51 52 14 13', '#7cb342', 4.4)}
+     <path d="M32 16 48 22.5V34C48 44 41 50.5 32 54 23 50.5 16 44 16 34V22.5Z" fill="#ffc933" ${OUT}/>
+     <path d="M32 24 34.8 30.8 42 31.4 36.5 36 38.3 43 32 39.2 25.7 43 27.5 36 22 31.4 29.2 30.8Z" fill="${CREAM}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`),
+
   /* Lô tô: quả bóng bốc số */
   loto: () => tile('#e8505b',
     `<circle cx="32" cy="32" r="21.5" fill="${CREAM}" ${OUT}/>

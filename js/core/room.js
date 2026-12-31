@@ -29,12 +29,17 @@ export function render() {
   if (!inGame) { fxArm(); renderLobby(); } else game.renderGame(st);
   renderOver(); renderActionBar(); renderBanner();
 }
+let soloText = '';
 export function setGame(g) {
   const def = GAMES[g] || Object.values(GAMES)[0];
   G.game = def.id;
   $('#gameTitle').textContent = def.title;
   $('#createHint').textContent = def.createHint;
   $('#soloCard').hidden = !def.bots;
+  /* trò mới chỉ chơi được với máy (soloOnly) thì ẩn phần tạo/vào phòng */
+  $('#multiBox').hidden = !!def.soloOnly;
+  soloText = soloText || $('#soloHint').textContent;
+  $('#soloHint').textContent = def.soloHint || soloText;
 }
 
 export function renderBanner() {
